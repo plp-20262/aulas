@@ -2,8 +2,8 @@ from tipos import Ast, Erro, monadic_error, Stream, Token
 from tipos import INTEIRO, OPS_ADIT, OPS_MULT, POW, LPAREN, RPAREN, TokenType, UNARIO
 from tipos import NOME, LET, IN, EQUAL, FN, ARROW, COMMA
 from tipos import LETREC, IF, THEN, ELSE, EQEQ, LT
-from tipos import COLON, TARROW, TNUM, TBOOL, VERDADEIRO, FALSO
-from tipos import TNum, TBool, TFun, Tipo
+from tipos import VERDADEIRO, FALSO, TNUM, TBOOL, COLON, TARROW
+from tipos import TNum, TBool, TFun
 
 
 @monadic_error
@@ -24,12 +24,12 @@ def parser(tokens: list[Token]) -> Ast | Erro:
 @monadic_error
 def parse_exp(stream: Stream) -> Ast | Erro:
     """exp ::= let NOME = exp in exp
-             | letrec NOME = fn LPAREN [ params ] RPAREN => exp in exp   (v3, §2)
+             | letrec NOME = fn LPAREN [ params ] RPAREN : tipo => exp in exp  (church v1, §2)
              | fn LPAREN [ params ] RPAREN => exp          (v2, §2)
              | if exp then exp else exp                                     (v3, §2)
              | comp                                                            (v3, §2)
 
-    Estágio superior da pirâmide (EBNF da v3):
+    Estágio superior da pirâmide (EBNF):
         exp ::= letrec | if | let | fn | comp
 
     O estágio seguinte é `comp ::= soma [ ( == | < ) soma ]` (v3, §2),
@@ -91,39 +91,40 @@ def parse_soma(stream: Stream) -> Ast | Erro:
 def parse_let(stream: Stream) -> Ast | Erro:
     """let ::= let NOME = exp in exp"""
     stream.next()  # consome LET
-    
+
     var_tok = NOME(stream.peek())
     if not var_tok:
         return Erro("sintaxe: esperava nome após 'let'")
     stream.next()  # consome NOME
     var = var_tok.lexema
-    
+
     if not EQUAL(stream.peek()):
         return Erro("sintaxe: esperava '=' após nome")
     stream.next()  # consome '='
-    
+
     e1 = parse_exp(stream)
     if isinstance(e1, Erro):
         return e1
-    
+
     if not IN(stream.peek()):
         return Erro("sintaxe: esperava 'in' após expressão de vinculação")
     stream.next()  # consome IN
-    
+
     e2 = parse_exp(stream)
     if isinstance(e2, Erro):
         return e2
-    
+
     return ["let", var, e1, e2]
 
 
 @monadic_error
 def parse_letrec(stream: Stream) -> Ast | Erro:
     """letrec ::= letrec NOME = fn LPAREN [ params ] RPAREN : tipo => exp in exp
-                 (church v1, §4.2 — ALTERADO: ganhou o tipo de retorno)
+                 (church v1, §2)
 
-    Nota de implementação: o corpo do `fn` é avaliado com o `parse_exp`
-    normal — logo, dentro dele um `if` ou outro `let` já podem aparecer.
+    Em relação a aljabr v3, o `fn` do letrec ganha uma anotação de tipo de
+    retorno (`: tipo`) entre o `)` e o `=>`. A AST passa a ter 5 elementos:
+        ["letrec", var, ["fn", params, corpo_fn], tipo_retorno, corpo]
     """
     stream.next()  # consome LETREC
 
@@ -141,14 +142,15 @@ def parse_letrec(stream: Stream) -> Ast | Erro:
         # Casos malformados exigidos pela v3: `letrec x = 5 in x` — o `=`
         # não pode receber literalmente (precisa de um `fn`).
         return Erro("sintaxe: esperava 'fn' após '=' em 'letrec'")
+    stream.next()  # consome FN
 
-    params = _parse_fn_header(stream)  # consome FN LPAREN [ params ] RPAREN
+    params = parse_fn_params(stream)
     if isinstance(params, Erro):
         return params
 
-    # church v1 (§4.2): o letrec exige o tipo de retorno entre ')' e '=>'
+    # church v1 (§2): anotação de retorno obrigatória no letrec
     if not COLON(stream.peek()):
-        return Erro("sintaxe: esperava ':' (tipo de retorno) após parâmetros em 'letrec'")
+        return Erro("sintaxe: esperava ':' (tipo de retorno) após parâmetros do 'fn' em 'letrec'")
     stream.next()  # consome ':'
 
     tipo_ret = parse_tipo(stream)
@@ -156,7 +158,7 @@ def parse_letrec(stream: Stream) -> Ast | Erro:
         return tipo_ret
 
     if not ARROW(stream.peek()):
-        return Erro("sintaxe: esperava '=>' após tipo de retorno em 'letrec'")
+        return Erro("sintaxe: esperava '=>' após tipo de retorno")
     stream.next()  # consome '=>'
 
     corpo_fn = parse_exp(stream)
@@ -171,8 +173,7 @@ def parse_letrec(stream: Stream) -> Ast | Erro:
     if isinstance(body, Erro):
         return body
 
-    fn_ast = ["fn", params, corpo_fn]
-    return ["letrec", var, fn_ast, tipo_ret, body]
+    return ["letrec", var, ["fn", params, corpo_fn], tipo_ret, body]
 
 
 @monadic_error
@@ -207,47 +208,17 @@ def parse_if(stream: Stream) -> Ast | Erro:
     return ["if", cond, e1, e2]
 
 
-def _parse_fn_header(stream: Stream) -> list[tuple[str, Tipo]] | Erro:
-    """FN LPAREN [ params ] RPAREN  →  lista de parâmetros [(nome, tipo)]
-
-    Helper compartilhado por parse_lambda (fn comum) e parse_letrec (que
-    acrescenta o tipo de retorno após o `)`). Em church v1 cada parâmetro
-    carrega anotação obrigatória (`param ::= NOME : tipo`).
-    """
-    stream.next()  # consome FN
-
-    if not LPAREN(stream.peek()):
-        return Erro("sintaxe: esperava '(' após 'fn'")
-    stream.next()  # consome '('
-
-    params: list[tuple[str, Tipo]] = []
-    if not RPAREN(stream.peek()):     # [ params ] vira if
-        params = parse_params(stream)
-        if isinstance(params, Erro):
-            return params
-
-    if not RPAREN(stream.peek()):
-        return Erro("sintaxe: esperava ')' após parâmetros")
-    stream.next()  # consome ')'
-
-    return params
-
-
 @monadic_error
 def parse_lambda(stream: Stream) -> Ast | Erro:
     """fn LPAREN [ params ] RPAREN => exp          (alternativa `fn` de exp, §2)
 
-    Derivação mecânica da EBNF (§4.2):
-        terminal T       → expect(T)  (aqui: checagem explícita + stream.next)
-        [ X ]            → if o próximo token pode iniciar X
-        não-terminal X   → chamada à função correspondente
-
-    A AST resultante é a lista COM TAG ["fn", [params], corpo] — a tag de
-    string distingue o nó dos operadores binários/unários, cujo elemento
-    [0] é um Token (questão de projeto da §4.2). Em church v1, `params` é
-    uma lista de pares (nome, tipo).
+    Em church, `params` é uma lista de pares `(nome, tipo)`: a anotação de
+    tipo é obrigatória em cada parâmetro. A AST resultante continua sendo a
+    lista COM TAG ["fn", [params], corpo].
     """
-    params = _parse_fn_header(stream)
+    stream.next()  # consome FN
+
+    params = parse_fn_params(stream)
     if isinstance(params, Erro):
         return params
 
@@ -263,11 +234,35 @@ def parse_lambda(stream: Stream) -> Ast | Erro:
 
 
 @monadic_error
-def parse_params(stream: Stream) -> list[tuple[str, Tipo]] | Erro:
-    """params ::= param { , param }                (church v1, §4.2)
+def parse_fn_params(stream: Stream) -> list[tuple[str, object]] | Erro:
+    """LPAREN [ params ] RPAREN                        (cabeçalho dos parâmetros)
 
-    Chamado apenas quando há ao menos um NOME (o `[ ]` de `[ params ]`
-    é decidido pelo chamador, em _parse_fn_header).
+    Consome os parênteses que envolvem a lista de parâmetros (depois de `fn`
+    já ter sido consumido pelo chamador) e devolve a lista de `(nome, tipo)`.
+    """
+    if not LPAREN(stream.peek()):
+        return Erro("sintaxe: esperava '(' após 'fn'")
+    stream.next()  # consome '('
+
+    params: list[tuple[str, object]] = []
+    if not RPAREN(stream.peek()):     # [ params ] vira if
+        params = parse_params(stream)
+        if isinstance(params, Erro):
+            return params
+
+    if not RPAREN(stream.peek()):
+        return Erro("sintaxe: esperava ')' após parâmetros")
+    stream.next()  # consome ')'
+
+    return params
+
+
+@monadic_error
+def parse_params(stream: Stream) -> list[tuple[str, object]] | Erro:
+    """params ::= param { , param }                  (church v1, §2)
+
+    Chamado apenas quando há ao menos um param (o `[ ]` de `[ params ]`
+    é decidido pelo chamador, em parse_fn_params).
     """
     primeira = parse_param(stream)
     if isinstance(primeira, Erro):
@@ -276,21 +271,25 @@ def parse_params(stream: Stream) -> list[tuple[str, Tipo]] | Erro:
 
     while COMMA(stream.peek()):       # { , param } vira while
         stream.next()  # consome ','
-        param = parse_param(stream)
-        if isinstance(param, Erro):
-            return param
-        params.append(param)
+        p = parse_param(stream)
+        if isinstance(p, Erro):
+            return p
+        params.append(p)
 
     return params
 
 
 @monadic_error
-def parse_param(stream: Stream) -> tuple[str, Tipo] | Erro:
-    """param ::= NOME : tipo                       (church v1, §4.2 — NOVO)"""
+def parse_param(stream: Stream) -> tuple[str, object] | Erro:
+    """param ::= NOME : tipo                          (church v1, §2)
+
+    A anotação de tipo é obrigatória: `fn (x) => x` é erro SINTÁTICO.
+    """
     tok = NOME(stream.peek())
     if not tok:
         return Erro("sintaxe: esperava nome de parâmetro")
     stream.next()  # consome NOME
+    nome = tok.lexema
 
     if not COLON(stream.peek()):
         return Erro("sintaxe: esperava ':' após nome do parâmetro")
@@ -300,17 +299,16 @@ def parse_param(stream: Stream) -> tuple[str, Tipo] | Erro:
     if isinstance(tipo, Erro):
         return tipo
 
-    return (tok.lexema, tipo)
+    return (nome, tipo)
 
 
 @monadic_error
-def parse_tipo(stream: Stream) -> Tipo | Erro:
-    """tipo ::= Num | Bool | LPAREN [ tipos ] RPAREN -> tipo
-                 (church v1, §4.2 — NOVO)
+def parse_tipo(stream: Stream) -> object | Erro:
+    """tipo ::= Num | Bool | LPAREN [ tipos ] RPAREN -> tipo   (church v1, §2)
 
-    O primeiro token decide a alternativa (LL(1)): TNUM, TBOOL ou LPAREN.
-    A seta `->` é associativa à direita (o que vem depois dela é um `tipo`
-    completo), e o lado esquerdo é sempre parentesado.
+    A seta de tipo (`->`) é associativa à direita: o que vem DEPOIS dela é
+    um `tipo` completo. O lado esquerdo é sempre uma lista parentesada de
+    tipos (mesmo vazia ou com um único tipo).
     """
     if TNUM(stream.peek()):
         stream.next()
@@ -321,22 +319,21 @@ def parse_tipo(stream: Stream) -> Tipo | Erro:
         return TBool()
 
     if not LPAREN(stream.peek()):
-        return Erro("sintaxe: esperava 'Num', 'Bool' ou '(' em tipo")
+        return Erro("sintaxe: esperava tipo (Num, Bool ou (...) -> ...)")
 
     stream.next()  # consome '('
-
-    params: list[Tipo] = []
+    params = []
     if not RPAREN(stream.peek()):     # [ tipos ] vira if
         params = parse_tipos(stream)
         if isinstance(params, Erro):
             return params
 
     if not RPAREN(stream.peek()):
-        return Erro("sintaxe: esperava ')' na lista de tipos")
+        return Erro("sintaxe: esperava ')' após lista de tipos")
     stream.next()  # consome ')'
 
     if not TARROW(stream.peek()):
-        return Erro("sintaxe: esperava '->' em tipo de função")
+        return Erro("sintaxe: esperava '->' após ')'")
     stream.next()  # consome '->'
 
     ret = parse_tipo(stream)          # associatividade à direita
@@ -347,19 +344,23 @@ def parse_tipo(stream: Stream) -> Tipo | Erro:
 
 
 @monadic_error
-def parse_tipos(stream: Stream) -> list[Tipo] | Erro:
-    """tipos ::= tipo { , tipo }                   (church v1, §4.2 — NOVO)"""
-    primeira = parse_tipo(stream)
-    if isinstance(primeira, Erro):
-        return primeira
-    tipos = [primeira]
+def parse_tipos(stream: Stream) -> list[object] | Erro:
+    """tipos ::= tipo { , tipo }                       (church v1, §2)
+
+    Chamado apenas quando o próximo token inicia um tipo (o `[ ]` de
+    `[ tipos ]` é decidido pelo chamador, em parse_tipo).
+    """
+    primeiro = parse_tipo(stream)
+    if isinstance(primeiro, Erro):
+        return primeiro
+    tipos = [primeiro]
 
     while COMMA(stream.peek()):       # { , tipo } vira while
         stream.next()  # consome ','
-        tipo = parse_tipo(stream)
-        if isinstance(tipo, Erro):
-            return tipo
-        tipos.append(tipo)
+        t = parse_tipo(stream)
+        if isinstance(t, Erro):
+            return t
+        tipos.append(t)
 
     return tipos
 
@@ -412,11 +413,6 @@ def parse_unario(stream: Stream) -> Ast | Erro:
 def parse_chamada(stream: Stream) -> Ast | Erro:
     """chamada ::= atomo { LPAREN [ args ] RPAREN }  (§2: NOVO em v2)
 
-    Derivação mecânica da EBNF (§4.2):
-        { X }            → while o próximo token pode iniciar X
-        [ X ]            → if o próximo token pode iniciar X
-        terminal T       → expect(T)
-
     O agrupamento é à esquerda: f(1)(2) = (f(1))(2), porque cada LPAREN
     encontrado reescreve o ast acumulado em ["app", ast, args].
     """
@@ -454,14 +450,23 @@ def parse_fator(stream: Stream) -> Ast | Erro:
 
 @monadic_error
 def parse_atomo(stream: Stream) -> Ast | Erro:
-    """atomo ::= INTEIRO | NOME | let NOME = exp in exp | ( exp )"""
+    """atomo ::= INTEIRO | NOME | verdadeiro | falso | let NOME = exp in exp
+               | ( exp )                              (church v1, §2)
+
+    Os literais booleanos são representados como listas com tag:
+        verdadeiro  ->  ["bool", True]
+        falso       ->  ["bool", False]
+    """
 
     if tok := INTEIRO(stream.peek()):
         stream.next()
         return int(tok.lexema)   # converte o lexema do Token para int
 
-    # church v1 (§4.2): literais booleanos `verdadeiro` e `falso` — viram
-    # o nó ["bool", valor] (a AST abstrata Bool(valor) do §4.3).
+    if tok := NOME(stream.peek()):
+        stream.next()
+        return tok.lexema   # retorna o nome da variável como string
+
+    # church v1 (§2): literais booleanos
     if VERDADEIRO(stream.peek()):
         stream.next()
         return ["bool", True]
@@ -470,20 +475,16 @@ def parse_atomo(stream: Stream) -> Ast | Erro:
         stream.next()
         return ["bool", False]
 
-    if tok := NOME(stream.peek()):
-        stream.next()
-        return tok.lexema   # retorna o nome da variável como string
-
     if LET(stream.peek()):
         return parse_let(stream)
 
     if LPAREN(stream.peek()):
         stream.next()            # consome '('
         exp = parse_exp(stream)  # recorre à função para exp
-        
+
         if not RPAREN(stream.peek()):
             return Erro("sintaxe: esperava ')'")
-            
+
         stream.next()            # consome ')'
         return exp
 

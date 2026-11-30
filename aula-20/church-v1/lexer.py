@@ -12,9 +12,17 @@ RESERVADAS = {
     "if": TokenType.IF,
     "then": TokenType.THEN,
     "else": TokenType.ELSE,
-    # church v1 (§4.1): duas novas palavras reservadas
+    # church v1 (§1): dois novos literais booleanos, também reservados
     "verdadeiro": TokenType.VERDADEIRO,
     "falso": TokenType.FALSO,
+}
+
+# church v1 (§1): nomes de tipo. Como `NOME` casa apenas com palavras
+# iniciadas por minúscula/underscore, `Num` e `Bool` (maiúsculas) nunca
+# casam com `NOME`: são categorias próprias, decididas por este mapa.
+TIPOS = {
+    "Num": TokenType.TNUM,
+    "Bool": TokenType.TBOOL,
 }
 
 # Mapeamento de regras léxicas (Ordem prioritária)
@@ -27,14 +35,13 @@ RESERVADAS = {
 # identificadores; e no final, colocamos o equivalente ao nosso SPACE, também
 # chamado de SKIP; seguido do MISMATCH que é o "ralo" pra pegar qualquer coisa
 # que não seja reconhecida antes)
-# 
+#
 TOKEN_SPEC = [
     ("POW",      r"\*\*"),
-    ("ADD",      r"\+"),
-    # church v1 (§4.1): TARROW (`->`) deve vir ANTES de SUB (`-`), senão
-    # `->` casaria `-` e deixaria um `>` órfão como MISMATCH. É a mesma
-    # disciplina de `**` antes de `*` e de `==`/`=>` antes de `=`.
+    # church v1 (§1): TARROW (`->`) antes de SUB (`-`) — sem isso, `(Num) -> Num`
+    # seria tokenizado com um `-` e um `>` órfão (erro léxico num programa válido).
     ("TARROW",   r"->"),
+    ("ADD",      r"\+"),
     ("SUB",      r"-"),
     ("MULT",     r"\*"),
     ("DIV",      r"/"),
@@ -50,18 +57,17 @@ TOKEN_SPEC = [
     ("EQUAL",    r"="),
     # aljabr v3 (§1): LT (`<`)
     ("LT",       r"<"),
-    # church v1 (§4.1): COLON (`:`) separa o nome do parâmetro do seu tipo
+    # church v1 (§1): COLON (`:`) — separa o nome do tipo numa anotação.
     ("COLON",    r":"),
+    # church v1 (§1): nomes de tipo (letra maiúscula). Decisão de design
+    # herdada de aljabr v4 (o `CONSTR`): palavras iniciadas por maiúscula
+    # formam uma categoria léxica própria, casada INTEIRA por uma regra
+    # dedicada, colocada antes de NOME. Quem decide se a palavra é `Num`,
+    # `Bool` ou um erro léxico é o `tokenizador` (via mapa TIPOS).
+    ("TIPONOME", r"[A-Z][A-Za-z0-9_]*"),
     # aljabr v2 (§1): COMMA — separa os itens de params e de args
     ("COMMA",    r","),
     ("INTEIRO",  r"\d+"),
-    # church v1 (§4.1): nomes de tipo. Começam com maiúscula e, por isso,
-    # NUNCA casam com NOME (`[a-z_][a-z0-9_]*`); são categorias próprias.
-    # A reserva vale para o lexema INTEIRO (`\b`): `Num`/`Bool` só casam
-    # como palavra completa, então `Numero` e `Booletim` caem em MISMATCH
-    # (erro léxico), como exige a spec.
-    ("TNUM",     r"Num\b"),
-    ("TBOOL",    r"Bool\b"),
     ("NOME",     r"[a-z_][a-z0-9_]*"),
     ("SPACE",    r"[ \t\n\r]+"),
     ("MISMATCH", r"."),
@@ -74,18 +80,24 @@ TOKEN_REGEX = re.compile(
 
 def tokenizador(programa: str) -> list[Token] | Erro:
     tokens: list[Token] = []
-    
+
     for match in TOKEN_REGEX.finditer(programa):
         kind = match.lastgroup
         value = match.group()
-        
+
         if kind == "SPACE":
             continue
         elif kind == "MISMATCH":
             return Erro(f"erro léxico: token desconhecido '{value}'")
         elif kind == "NOME" and value in RESERVADAS:
             tokens.append(Token(RESERVADAS[value], value))
+        elif kind == "TIPONOME":
+            # church v1 (§1): maiúscula que não é `Num` nem `Bool` é erro léxico
+            if value in TIPOS:
+                tokens.append(Token(TIPOS[value], value))
+            else:
+                return Erro(f"erro léxico: token desconhecido '{value}'")
         else:
             tokens.append(Token(TokenType[kind], value))
-            
+
     return tokens

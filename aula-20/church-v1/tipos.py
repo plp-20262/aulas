@@ -5,6 +5,7 @@ from typing import Callable, Optional, Any
 
 type Ast = int | Token | list[Ast]
 
+
 class TokenType(Enum):
     INTEIRO = auto()
     ADD = auto()
@@ -31,50 +32,27 @@ class TokenType(Enum):
     ELSE = auto()
     EQEQ = auto()
     LT = auto()
-    # church v1 (§4.1): novas categorias léxicas para o sistema de tipos
-    COLON = auto()          # :
-    TARROW = auto()         # ->  (seta de tipo; deve casar antes de SUB)
-    TNUM = auto()           # Num
-    TBOOL = auto()          # Bool
-    VERDADEIRO = auto()     # palavra reservada `verdadeiro`
-    FALSO = auto()          # palavra reservada `falso`
+    # church v1 (§1): seis novas categorias léxicas — dois literais
+    # booleanos (palavras reservadas), dois nomes de tipo e os terminais
+    # da anotação (`:` e a seta de tipo `->`)
+    VERDADEIRO = auto()
+    FALSO = auto()
+    TNUM = auto()
+    TBOOL = auto()
+    COLON = auto()
+    TARROW = auto()
+
 
 @dataclass(frozen=True)
 class Token:
     type: TokenType
     lexema: str
 
+
 @dataclass(frozen=True)
 class Erro:
     msg: str
 
-# church v1 (§4.3): a "segunda sintaxe abstrata" — os tipos.
-#   τ ::= Num | Bool | (τ₁, …, τₙ) -> τ   (n ≥ 0)
-# São dataclasses imutáveis para que a igualdade seja estrutural (§4.3):
-# dois tipos são iguais quando são a mesma árvore. O verificador usa essa
-# igualdade (via == / !=) para conferir operandos e argumentos.
-
-@dataclass(frozen=True)
-class TNum:
-    def __repr__(self):
-        return "Num"
-
-@dataclass(frozen=True)
-class TBool:
-    def __repr__(self):
-        return "Bool"
-
-@dataclass(frozen=True)
-class TFun:
-    params: tuple["Tipo", ...]   # (τ₁, …, τₙ)
-    ret: "Tipo"                  # τ
-
-    def __repr__(self):
-        # a lista de parâmetros é sempre parentesada, mesmo vazia: () -> τ
-        params = ", ".join(repr(t) for t in self.params)
-        return f"({params}) -> {self.ret}"
-
-type Tipo = TNum | TBool | TFun
 
 def monadic_error(func):
     def wrapper(tokens, *args, **kwargs):
@@ -82,6 +60,7 @@ def monadic_error(func):
             return tokens
         return func(tokens, *args, **kwargs)
     return wrapper
+
 
 # --- Geradores e Funções Predicado ---
 
@@ -92,6 +71,7 @@ def match_type(*types: TokenType) -> Callable[[Optional[Token]], Optional[Token]
             return tok
         return None
     return predicate
+
 
 # Predicados para tokens individuais
 LPAREN   = match_type(TokenType.LPAREN)
@@ -109,19 +89,19 @@ COMMA    = match_type(TokenType.COMMA)
 
 # aljabr v3 (§1): predicados das novas categorias
 LETREC   = match_type(TokenType.LETREC)
-IF        = match_type(TokenType.IF)
-THEN      = match_type(TokenType.THEN)
-ELSE      = match_type(TokenType.ELSE)
-EQEQ      = match_type(TokenType.EQEQ)
-LT        = match_type(TokenType.LT)
+IF       = match_type(TokenType.IF)
+THEN     = match_type(TokenType.THEN)
+ELSE     = match_type(TokenType.ELSE)
+EQEQ     = match_type(TokenType.EQEQ)
+LT       = match_type(TokenType.LT)
 
-# church v1 (§4.1): predicados das novas categorias
-COLON      = match_type(TokenType.COLON)
-TARROW     = match_type(TokenType.TARROW)
-TNUM       = match_type(TokenType.TNUM)
-TBOOL      = match_type(TokenType.TBOOL)
+# church v1 (§1): predicados das novas categorias
 VERDADEIRO = match_type(TokenType.VERDADEIRO)
 FALSO      = match_type(TokenType.FALSO)
+TNUM       = match_type(TokenType.TNUM)
+TBOOL      = match_type(TokenType.TBOOL)
+COLON      = match_type(TokenType.COLON)
+TARROW     = match_type(TokenType.TARROW)
 
 # Predicados para grupos de operadores
 OPERADOR = match_type(
@@ -154,3 +134,37 @@ class Stream:
 
     def __iter__(self):
         return self.it
+
+
+# --- Tipos (church v1, §2.3): a segunda sintaxe abstrata, a dos tipos ---
+#
+#   τ ::= Num                         TNum
+#       | Bool                        TBool
+#       | (τ₁, …, τₙ) -> τ  (n ≥ 0)   TFun([τ₁, …, τₙ], τ)
+#
+# São dataclasses imutáveis: a igualdade estrutural de tipos (§2.3) é
+# exatamente o `==` gerado pelo `@dataclass(frozen=True)`.
+
+
+@dataclass(frozen=True)
+class TNum:
+    def __str__(self) -> str:
+        return "Num"
+
+
+@dataclass(frozen=True)
+class TBool:
+    def __str__(self) -> str:
+        return "Bool"
+
+
+@dataclass(frozen=True)
+class TFun:
+    params: tuple          # (Tipo, ...) — lista (sempre parentesada) de parâmetros
+    ret: "Tipo"            # tipo de retorno
+
+    def __str__(self) -> str:
+        return "(" + ", ".join(str(p) for p in self.params) + ") -> " + str(self.ret)
+
+
+type Tipo = TNum | TBool | TFun

@@ -1,15 +1,3 @@
-"""Interpretador da linguagem `church` v1.
-
-`church` é uma variação de `aljabr` v3 (ver README-church-v1.md): a
-linguagem v3 acrescida de anotações de tipo e de um verificador estático.
-Este módulo é a evolução direta do interpretador `aljabr.py` da v3 — a
-semântica dinâmica (as regras de avaliação ⟨e, ρ⟩ ⇓ v) é a MESMA, com
-apagamento de tipos na execução: `verdadeiro` vale 1, `falso` vale 0 e as
-anotações são simplesmente ignoradas. A única etapa nova, a verificação
-estática (Γ ⊢ e : τ), vive em `verifica.py` e é chamada pelo `main` antes
-da interpretação.
-"""
-
 import sys
 from dataclasses import dataclass
 from tipos import Ast, Erro, monadic_error, Token, TokenType
@@ -18,6 +6,7 @@ from parser import parser
 from verifica import verifica
 
 # tabela de operações da linguagem
+# church v1: o operador de entrada `?` (aljabr v1) não faz parte do léxico.
 OPERACAO = {
     "+": lambda a, b: a + b,
     "*": lambda a, b: a * b,
@@ -58,10 +47,7 @@ def lifted(op):
     return wrapper
 
 
-# Define o tipo de ambiente `ρ: Var ⇀ Val`. Relembre que especificamos
-# que `Val = ℝ ∪ {erro}` (versão lifted, com suporte a erros).
-# aljabr v2 (§3): Val passa a incluir closures, então ρ também pode
-# associar nomes a closures (ex.: `let f = fn ... in ...`).
+# Define o tipo de ambiente `ρ: Var ⇀ Val`.
 type Environment = dict[str, "Val"]
 
 
@@ -72,12 +58,14 @@ type Environment = dict[str, "Val"]
 # Uma dataclass imutável com três campos serve bem (§4.3).
 @dataclass(frozen=True)
 class Closure:
-    params: tuple[str, ...]   # (p1, ..., pn)
+    params: tuple[str, ...]   # (p1, ..., pn) — só os NOMES (anotações apagadas)
     corpo: Ast                # e — o corpo, que NÃO é avaliado na criação
     env: "Environment"        # ρ0 — ambiente de criação, "congelado" pela cópia
 
 
 # aljabr v2 (§3): Val = ℝ ∪ Clo ∪ {erro}
+# church v1 (§3): por apagamento de tipos, `Bool` NÃO existe na execução:
+# `verdadeiro` vale 1 e `falso` vale 0 — não há valor booleano em Val.
 type Val = int | float | Erro | Closure
 
 
@@ -87,11 +75,8 @@ def eval(ast: Ast, env: Environment) -> Val:
     if isinstance(ast, int):
         return ast
 
-    # Regras: 
-    # (Var): ρ(x)=v ⇒ ⟨x,ρ⟩⇓v; 
-    # (VarNaoLigada): x∉dom(ρ) ⇒ ⟨x,ρ⟩⇓erro
-    # aljabr v2 (§3): com ambiente lifted, ρ(x)=erro para x∉dom(ρ), o que
-    # também faz (Var) devolver closures quando ρ(x) é um closure.
+    # Regra (Var): ρ(x)=v ⇒ ⟨x,ρ⟩⇓v; com ambiente lifted, ρ(x)=erro para
+    # x∉dom(ρ) — o que também faz (Var) devolver closures quando ρ(x) é um.
     if isinstance(ast, str):
         if ast in env:
             return env[ast]
@@ -100,13 +85,6 @@ def eval(ast: Ast, env: Environment) -> Val:
     # AST malformada: nó não é lista (verifica aridade inválida)
     if not isinstance(ast, list):
         return Erro(f"RUNTIME: forma de AST inválida '{ast}'")
-
-    # church v1 (§4.4): literal booleano — regras (Verd) e (Falso).
-    # Por apagamento de tipos, `Bool` não existe na execução: `verdadeiro`
-    # vale 1 e `falso` vale 0. É o único lugar em que o interpretador
-    # "conhece" os literais booleanos.
-    if len(ast) == 2 and ast[0] == "bool":
-        return 1 if ast[1] else 0
 
     # Regra (Let): ⟨let x=e1 in e2, ρ⟩ ⇓ v2, onde ⟨e1,ρ⟩⇓v1 e ⟨e2,ρ[x↦v1]⟩⇓v2
     # {**env, var: v1} cria novo dicionário (ρ[x↦v1] é nova função, não muta ρ)
@@ -118,19 +96,15 @@ def eval(ast: Ast, env: Environment) -> Val:
         new_env = {**env, var: v1}
         return eval(e2, new_env)
 
-    # Regra (LetRec) (v3, §2): ⟨letrec f = fn (p1,...,pn) ⇒ e_f in e2, ρ⟩ ⇓ v2
-    # church v1 (§4.4): o nó ganhou o tipo de retorno (5 elementos). Como os
-    # tipos são apagados na execução, `tipo_ret` é simplesmente ignorado; e
-    # os parâmetros agora são pares (nome, tipo), dos quais só os nomes
-    # entram no closure.
-    # Com a primeira premissa EM EQUAÇÃO (não passo a passo): ρ1 é o ρ em
-    # que f já aponta para o seu próprio closure — `novo_env[var] = Closure`
-    # registra o vínculo num dicionário que o próprio closure "enxerga".
+    # Regra (LetRec) (church v1, §3): ⟨letrec f = fn (p1:t1,...,pn:tn) : τ_r ⇒ e_f in e2, ρ⟩ ⇓ v2
+    # O tipo de retorno (5º elemento) é APAGADO. A primeira premissa é uma
+    # EQUAÇÃO: `novo_env[var] = Closure(...)` registra o vínculo num
+    # dicionário que o próprio closure "enxerga".
     if len(ast) == 5 and ast[0] == "letrec":
-        _, var, fn_ast, tipo_ret, body = ast
-        nomes = tuple(nome for nome, _ in fn_ast[1])
+        _, var, fn_ast, _tipo_ret, body = ast
+        params = tuple(nome for nome, _ in fn_ast[1])  # apaga as anotações
         novo_env: Environment = dict(env)
-        novo_env[var] = Closure(nomes, fn_ast[2], novo_env)
+        novo_env[var] = Closure(params, fn_ast[2], novo_env)
         # a segunda premissa é avaliada no ρ1 recém-construído
         return eval(body, novo_env)
 
@@ -148,25 +122,25 @@ def eval(ast: Ast, env: Environment) -> Val:
             return eval(ast[2], env)
         return eval(ast[3], env)  # (IfFalso): n = 0
 
+    # --- church v1 (§3): literais booleanos (apagamento de tipos) ---
+    # (Verd): ⟨verdadeiro, ρ⟩ ⇓ 1     (Falso): ⟨falso, ρ⟩ ⇓ 0
+    if len(ast) == 2 and ast[0] == "bool":
+        return 1 if ast[1] else 0
+
     # --- aljabr v2 (§3): regras novas de funções ---
     # Os nós novos têm TAG de string em ast[0] ("fn" e "app"), enquanto os
     # operadores binários/unários têm um Token nessa posição — é por isso
-    # que as tags são checadas ANTES dos ramos que decidem por aridade
-    # (questão de projeto da §4.2).
+    # que as tags são checadas ANTES dos ramos que decidem por aridade.
 
-    # Regra (Lam): ⟨fn (p1,...,pn) ⇒ e, ρ⟩ ⇓ clo((p1,...,pn), e, ρ)
-    # Sem premissas: o corpo NÃO é avaliado; ρ é capturado (congelado por
-    # uma cópia — ρ0 não depende de ρ e não é mutada depois).
+    # Regra (Lam): ⟨fn (p1:t1,...,pn:tn) ⇒ e, ρ⟩ ⇓ clo((p1,...,pn), e, ρ)
+    # Sem premissas: o corpo NÃO é avaliado; as anotações de tipo são
+    # descartadas — o closure guarda apenas os NOMES dos parâmetros.
     if len(ast) == 3 and ast[0] == "fn":
         _, params, corpo = ast
-        # church v1 (§4.4): params agora são pares (nome, tipo); o closure
-        # guarda apenas os nomes — as anotações são apagadas na execução.
-        nomes = tuple(nome for nome, _ in params)
-        return Closure(nomes, corpo, dict(env))
+        return Closure(tuple(nome for nome, _ in params), corpo, dict(env))
 
     # Regras de aplicação. A convenção de propagação de erro da §3 vale
-    # aqui: se qualquer premissa ⟨e,ρ⟩ ⇓ v produz erro, o resultado é erro
-    # (erros são ESTRICTOS: erro não pode ser passado como argumento).
+    # aqui: erros são ESTRICTOS (erro não pode ser passado como argumento).
     if len(ast) == 3 and ast[0] == "app":
         _, e_f, args = ast
 
@@ -179,7 +153,7 @@ def eval(ast: Ast, env: Environment) -> Val:
         if not isinstance(v_f, Closure):
             return Erro("RUNTIME: aplicação de não-função")
 
-        # Regra (AppAridade): m ≠ n ⇒ erro. ESCOLHA DE PROJEITO (§3): a
+        # Regra (AppAridade): m ≠ n ⇒ erro. ESCOLHA DE PROJETO (§3): a
         # aridade é verificada ANTES de avaliar os argumentos — por isso
         # as três regras de aplicação são mutuamente exclusivas.
         if len(args) != len(v_f.params):
@@ -204,7 +178,7 @@ def eval(ast: Ast, env: Environment) -> Val:
         # Premissa 4: ⟨e_b, ρ0[...]⟩ ⇓ v — o valor da aplicação é o do corpo
         return eval(v_f.corpo, novo_env)
 
-    # Operador unário: aplica (Op) com f_op↑, ver "Operações Aritméticas"
+    # Operador unário: aplica (OpUn) com f_op↑, ver "Operações Aritméticas"
     if len(ast) == 2:
         op_token, expr = ast[0], ast[1]
         if not isinstance(op_token, Token) or op_token.type not in (TokenType.ADD, TokenType.SUB):
@@ -213,8 +187,6 @@ def eval(ast: Ast, env: Environment) -> Val:
         if isinstance(v, Erro):
             return v
         operador = "u+" if op_token.type == TokenType.ADD else "u-"
-        # aljabr v2 (§3): v pode ser um closure — o lift devolve erro
-        # ("caso contrário" do f↑), nenhuma regra nova é necessária
         return lifted(OPERACAO[operador])(v)
 
     # Regra (Op) binário: ⟨e1 Op e2, ρ⟩ ⇓ v,
@@ -232,12 +204,21 @@ def eval(ast: Ast, env: Environment) -> Val:
         operador = op_token.lexema
         if operador not in OPERACAO:
             return Erro(f"RUNTIME: operador desconhecido '{operador}'")
-        # aljabr v2 (§3): v1/v2 podem ser closures — o lift já produz erro
-        # (é o "caso contrário" do f↑; nenhuma regra nova é necessária)
         return lifted(OPERACAO[operador])(v1, v2)
 
     # AST com aridade não suportada (1, 2, 3 elementos já tratados; >3 ou 0 é erro)
     return Erro(f"RUNTIME: forma de AST inválida '{ast}'")
+
+
+def formatar_valor(v: Val) -> str:
+    """Formata um valor para exibição legível no terminal.
+
+    Closures são impressos como `<funcao>` (em vez do repr da dataclass, que
+    vazaria o corpo e o ambiente). Erros e números são impressos normalmente.
+    """
+    if isinstance(v, Closure):
+        return "<funcao>"
+    return str(v)
 
 
 def main():
@@ -246,26 +227,37 @@ def main():
     else:
         programa = sys.stdin.read()
 
+    # church v1 (§0): o pipeline ganha uma etapa — lexer → parser →
+    # verificador → (se aprovado) interpretador.
     tokens = tokenizador(programa)
-    ast = parser(tokens)
+    if isinstance(tokens, Erro):
+        print(f"{programa}")
+        print(f"-->  {tokens.msg}")
+        return
 
-    # church v1 (§4.4/§5.2): nova etapa — verificação estática, antes da
-    # execução. Γ inicia vazio. Um programa rejeitado aqui NUNCA executa.
+    ast = parser(tokens)
+    if isinstance(ast, Erro):
+        print(f"{programa}")
+        print(f"-->  {ast.msg}")
+        return
+
     tipo = verifica(ast, {})
     if isinstance(tipo, Erro):
         print(f"{programa}")
-        print(f"-->  {tipo}")
+        print(f"-->  {tipo.msg}")
         return
 
-    # O ambiente ρ inicia vazio (em aljabr v3 e, por apagamento, em church)
+    # O ambiente ρ inicia vazio para church
     env: Environment = {}
     significado = eval(ast, env)
 
     print(f"{programa}")
-    # church v1 (§4.4): imprime o valor E o tipo calculado pelo verificador
-    # (senão, por apagamento, `verdadeiro` apareceria como `1` e o `Bool`
-    # se perderia).
-    print(f"-->  {significado} : {tipo}")
+    if isinstance(significado, Erro):
+        # erros de execução (ex.: 1 / 0) — o tipo já foi calculado pelo verificador
+        print(f"-->  {significado.msg}")
+    else:
+        # church v1 (§3.3): imprime valor E tipo (o apagamento esconderia o Bool)
+        print(f"-->  {formatar_valor(significado)} : {tipo}")
 
 
 if __name__ == "__main__":
