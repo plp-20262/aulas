@@ -64,7 +64,7 @@ números. Então tanto nomes, como sons de animais serão códigos numéricos.
 ## O contador como objeto
 
 ```algora
-def Contdor() {
+def Contador() {
     var n := 0;
     var obj := {};
     obj.inc := fn () { n := n + 1; n };
@@ -417,8 +417,8 @@ sido adicionada de forma totalmente independente de `Animal`. Ou seja, não há 
 ## Ligação tardia ou _late binding_
 
 ```algora
-var g := Gato();
-var c := Cachorro();
+var g := Gato(3);
+var c := Cachorro(2);
 
 g.fale();        # 3 (MIADO)
 c.fale();        # 2 (LATIDO)
@@ -457,7 +457,7 @@ in
 let fale = fn (a) => voz(a) in
 ```
 
-## O outro caminho: tipos algébricos (parte 1)
+## O outro caminho: tipos algébricos (parte 2)
 
 ```aljabr
 # "instâncias" (valores imutáveis)

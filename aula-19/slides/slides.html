@@ -172,7 +172,7 @@ tanto nomes, como sons de animais serão códigos numéricos.</p>
 <section id="o-contador-como-objeto" class="slide level2">
 <h2>O contador como objeto</h2>
 <div class="sourceCode" id="cb1"><pre
-class="sourceCode algora"><code class="sourceCode algora"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> <span class="fu">Contdor</span>() {</span>
+class="sourceCode algora"><code class="sourceCode algora"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> <span class="fu">Contador</span>() {</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    <span class="kw">var</span> <span class="at">n</span> <span class="op">:=</span> <span class="dv">0</span>;</span>
 <span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    <span class="kw">var</span> <span class="at">obj</span> <span class="op">:=</span> {};</span>
 <span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    obj.<span class="at">inc</span> <span class="op">:=</span> <span class="kw">fn</span> () { <span class="at">n</span> <span class="op">:=</span> n <span class="op">+</span> <span class="dv">1</span>; n };</span>
@@ -566,8 +566,8 @@ método <code>voz()</code> de <code>Gato</code>.</p>
 <section id="ligação-tardia-ou-late-binding" class="slide level2">
 <h2>Ligação tardia ou <em>late binding</em></h2>
 <div class="sourceCode" id="cb11"><pre
-class="sourceCode algora"><code class="sourceCode algora"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> <span class="at">g</span> <span class="op">:=</span> <span class="fu">Gato</span>();</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> <span class="at">c</span> <span class="op">:=</span> <span class="fu">Cachorro</span>();</span>
+class="sourceCode algora"><code class="sourceCode algora"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> <span class="at">g</span> <span class="op">:=</span> <span class="fu">Gato</span>(<span class="dv">3</span>);</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="kw">var</span> <span class="at">c</span> <span class="op">:=</span> <span class="fu">Cachorro</span>(<span class="dv">2</span>);</span>
 <span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>g.<span class="fu">fale</span>();        <span class="co"># 3 (MIADO)</span></span>
 <span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>c.<span class="fu">fale</span>();        <span class="co"># 2 (LATIDO)</span></span></code></pre></div>
@@ -606,9 +606,9 @@ class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb12-1"><a h
 <span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> fale <span class="op">=</span> <span class="kw">fn</span> (a) <span class="op">=&gt;</span> <span class="fu">voz</span>(a) <span class="kw">in</span></span></code></pre></div>
 </section>
-<section id="o-outro-caminho-tipos-algébricos-parte-1-1"
+<section id="o-outro-caminho-tipos-algébricos-parte-2"
 class="slide level2">
-<h2>O outro caminho: tipos algébricos (parte 1)</h2>
+<h2>O outro caminho: tipos algébricos (parte 2)</h2>
 <div class="sourceCode" id="cb13"><pre
 class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># &quot;instâncias&quot; (valores imutáveis)</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> animal   <span class="op">=</span> <span class="bu">Generico</span>(<span class="dv">1</span>) <span class="kw">in</span></span>
