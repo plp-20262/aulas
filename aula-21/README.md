@@ -102,8 +102,8 @@ processamento de que falamos na Aula 20: o tempo da **verificação de tipos**.
 
 | Domínio | Descrição |
 |---|---|
-| $\mathrm{Ty}$ | os tipos: `Num`, `Bool` e `(τ₁, …, τₙ) -> τ` |
-| $\Gamma \in \mathrm{Ctx} = \mathrm{Var} \rightharpoonup \mathrm{Ty}$ | **contexto de tipos**: nomes → tipos |
+| $\mathrm{Type}$ | os tipos: `Num`, `Bool` e `(τ₁, …, τₙ) -> τ` |
+| $\Gamma \in \mathrm{Ctx} = \mathrm{Var} \rightharpoonup \mathrm{Type}$ | **contexto de tipos**: nomes → tipos |
 
 $\Gamma$ é para tipos o que o ambiente $\rho$ é para valores. $\Gamma[x \mapsto \tau]$
 é um contexto novo em que `x` vale $\tau$ (escondendo qualquer associação

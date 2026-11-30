@@ -68,15 +68,15 @@ Até agora, toda semântica que fizemos tinha um formato só: uma expressão ava
 
 | Domínio | Descrição |
 |---|---|
-| $\mathrm{Ty}$ | `Num`, `Bool` e `(τ₁, …, τₙ) -> τ` |
-| $\Gamma \in \mathrm{Ctx} = \mathrm{Var} \rightharpoonup \mathrm{Ty}$ | contexto de tipos: nomes → tipos |
+| $\mathrm{Type}$ | `Num`, `Bool` e `(τ₁, …, τₙ) -> τ` |
+| $\Gamma \in \mathrm{Ctx} = \mathrm{Var} \rightharpoonup \mathrm{Type}$ | contexto de tipos: nomes → tipos |
 
 $$
 \Gamma[x \mapsto \tau]
 $$
 
 ::: notes
-Para calcular tipos, o verificador precisa de dois ingredientes. O primeiro é o domínio dos tipos, Ty: `Num`, `Bool` e os tipos de função. O segundo é o contexto Γ, que faz para os tipos o que o ambiente ρ faz para os valores — associa nomes a elementos de Ty. A operação Γ[x ↦ τ] cria um contexto novo, igual a Γ, mas com x apontando para τ, escondendo qualquer associação anterior de x. Começamos sempre do contexto vazio.
+Para calcular tipos, o verificador precisa de dois ingredientes. O primeiro é o domínio dos tipos, Type: `Num`, `Bool` e os tipos de função. O segundo é o contexto Γ, que faz para os tipos o que o ambiente ρ faz para os valores — associa nomes a elementos de Type. A operação Γ[x ↦ τ] cria um contexto novo, igual a Γ, mas com x apontando para τ, escondendo qualquer associação anterior de x. Começamos sempre do contexto vazio.
 :::
 
 ## Assinaturas dos operadores
