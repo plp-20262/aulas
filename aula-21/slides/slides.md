@@ -12,7 +12,6 @@ controls: false
 progress: false
 transition: none
 margin: 0.03
-render_with_liquid: false
 ---
 
 ## Onde paramos
@@ -95,15 +94,15 @@ Antes das regras, um ingrediente que já apareceu na Aula 7, agora em versão es
 ## Literais
 
 $$
-\frac{}{{\color{#43A047}\Gamma} \vdash {\color{#1E88E5}n} : {\color{#D81B60}\mathtt{Num}}} \text{(T-Num)}
+\frac{}{ {\color{#43A047}\Gamma} \vdash {\color{#1E88E5}n} : {\color{#D81B60}\mathtt{Num}}} \text{(T-Num)}
 $$
 
 $$
-\frac{}{{\color{#43A047}\Gamma} \vdash {\color{#1E88E5}\texttt{verdadeiro}} : {\color{#D81B60}\mathtt{Bool}}} \text{(T-Verd)}
+\frac{}{ {\color{#43A047}\Gamma} \vdash {\color{#1E88E5}\texttt{verdadeiro}} : {\color{#D81B60}\mathtt{Bool}}} \text{(T-Verd)}
 $$
 
 $$
-\frac{}{{\color{#43A047}\Gamma} \vdash {\color{#1E88E5}\texttt{falso}} : {\color{#D81B60}\mathtt{Bool}}} \text{(T-Falso)}
+\frac{}{ {\color{#43A047}\Gamma} \vdash {\color{#1E88E5}\texttt{falso}} : {\color{#D81B60}\mathtt{Bool}}} \text{(T-Falso)}
 $$
 
 ```aljabr
@@ -119,7 +118,7 @@ Começamos pelos casos base: os literais. Um número tem tipo Num, ponto. Os doi
 ## Variável e `let`
 
 $$
-\frac{{\color{#43A047}\Gamma}(x) = {\color{#D81B60}\tau}}{{\color{#43A047}\Gamma} \vdash {\color{#1E88E5}x} : {\color{#D81B60}\tau}} \text{(T-Var)}
+\frac{ {\color{#43A047}\Gamma}(x) = {\color{#D81B60}\tau}}{ {\color{#43A047}\Gamma} \vdash {\color{#1E88E5}x} : {\color{#D81B60}\tau}} \text{(T-Var)}
 $$
 
 $$
