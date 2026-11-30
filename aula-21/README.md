@@ -115,7 +115,7 @@ $$
 \Gamma \vdash e : \tau
 $$
 
-Lê-se: *"sob o contexto $\Gamma$, a expressão `e` tem tipo $\tau$"*.
+Lê-se: *"sob o contexto $`\Gamma`$, a expressão `e` tem tipo $`\tau`$"*.
 
 É a versão estática de $\langle e, \rho \rangle \Downarrow v$: em vez de
 perguntar **que valor** `e` produz, perguntamos **que tipo de valor**. As
