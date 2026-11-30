@@ -1003,7 +1003,7 @@ gera).
 **O verificador é conservador.** Ele só raciocina sobre o texto e por isso
 rejeita programas que executariam sem erro (por exemplo, `if verdadeiro then 1
 else 2 + verdadeiro`, ou `let f = fn (x: Num) => x + y in 10`, que em `aljabr`
-v2 valia `10`). Não existe um verificador que aceite exatamente os programas que
+v3 valia `10`). Não existe um verificador que aceite exatamente os programas que
 não dão erro; o compromisso é rejeitar "um pouco demais" para nunca aceitar "de
 menos".
 
@@ -1221,7 +1221,7 @@ aprovados e dão `erro` em tempo de execução.)
 | `5(3)`                                                                   | aplicação de algo que não é função                   |
 | `verdadeiro(1)`                                                          | aplicação de algo que não é função                   |
 | `let q = fn (x: Num) => x in q + 1`                                      | operando de tipo função                              |
-| `let f = fn (x: Num) => x + y in 10`                                     | `y` não declarada (em `aljabr` v2 valia `10`)        |
+| `let f = fn (x: Num) => x + y in 10`                                     | `y` não declarada (em `aljabr` v3 valia `10`)        |
 | `if 1 then 2 else 3`                                                     | condição não é `Bool`                                |
 | `if verdadeiro then 1 else falso`                                        | ramos de tipos diferentes                            |
 | `if verdadeiro then 1 else 2 + verdadeiro`                               | o ramo `else` é verificado mesmo sem ser executável  |

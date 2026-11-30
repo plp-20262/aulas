@@ -3,7 +3,7 @@
 Este documento registra **apenas** o que `church` v1 introduz ou altera em
 relação à última versão de `aljabr` (`v3`). Tudo o que não é mencionado aqui
 permanece **exatamente como em `aljabr` v3**. A especificação completa de
-`church` está em `church-v1-spec.md`.
+`church` está em `README.md`.
 
 Resumo em uma frase: `church` = `aljabr` v3 + tipo `Bool` + anotações de tipo +
 verificação estática, com **apagamento de tipos** (a semântica dinâmica de v3 é
