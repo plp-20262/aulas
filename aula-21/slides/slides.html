@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="generator" content="pandoc">
+  <meta name="author" content="Dalton Serey">
+  <title>Aula 21 — Tipos estáticos: semântica estática</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <style>
+    .reveal .sourceCode {  /* see #7635 */
+      overflow: visible;
+    }
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css" id="theme">
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide">
+  <h1 class="title">Tipos Estáticos</h1>
+  <p class="subtitle">Aula 21 / Unidade 8 (2/3)<br>Semântica estática:
+julgamento e regras de tipo</p>
+  <p class="author">Dalton Serey</p>
+  <p class="date">30 de novembro de 2026</p>
+</section>
+
+<section id="onde-paramos" class="slide level2">
+<h2>Onde paramos</h2>
+<p>Ajustamos o <em>pipeline</em></p>
+<pre class="text"><code>(fonte) → 
+    lexer → 
+    parser → 
+(AST anotada) → 
+    verificador → 
+(AST validada) → 
+    interpretador → 
+(resultado)</code></pre>
+<div class="fragment">
+<p>Ajustamos a linguagem…</p>
+</div>
+<div class="fragment">
+<p><span class="math display">\[
+\frac{}{\langle \texttt{verdadeiro}, \rho \rangle \Downarrow 1}
+\text{(Verd)}
+\qquad
+\frac{}{\langle \texttt{falso}, \rho \rangle \Downarrow 0}
+\text{(Falso)}
+\]</span></p>
+<aside class="notes">
+<p>Na aula passada paramos na promessa do verificador — hoje vamos
+construir as regras que fazem essa promessa valer. Antes, um acerto de
+contas rápido. O pipeline ganhou uma etapa nova: o verificador fica
+entre o parser e o interpretador, opera sobre a AST anotada e só entrega
+a AST validada para o interpretador. E lembrem o apagamento: as
+anotações não existem na execução; a única novidade dinâmica são os dois
+literais, que valem 1 e 0.</p>
+</aside>
+</div>
+</section>
+<section id="um-novo-julgamento" class="slide level2">
+<h2>Um novo julgamento</h2>
+<p><span class="math display">\[
+\Gamma \vdash e : \tau
+\]</span></p>
+<p>Lê-se: <em>“sob o contexto <span
+class="math inline">\(\Gamma\)</span>, a expressão <code>e</code> tem
+tipo <span class="math inline">\(\tau\)</span>”</em>.</p>
+<p><span class="math display">\[
+\langle e, \rho \rangle \Downarrow v \qquad \text{(avaliação: que
+valor?)}
+\]</span></p>
+<p><span class="math display">\[
+\Gamma \vdash e : \tau \qquad \text{(tipagem: que tipo?)}
+\]</span></p>
+<aside class="notes">
+<p>Até agora, toda semântica que fizemos tinha um formato só: uma
+expressão avalia para um valor, sob um ambiente — ⟨e, ρ⟩ ⇓ v. Hoje
+introduzimos um segundo julgamento, que responde a outra pergunta: não
+“que valor e produz?”, mas “que tipo e tem?”. É o julgamento de tipagem,
+Γ ⊢ e : τ — leia em voz alta: “sob o contexto Γ, a expressão e tem tipo
+τ”. Mesma notação de Gentzen, mesma ideia de derivação — só muda o que
+está sendo calculado.</p>
+</aside>
+</section>
+<section id="o-contexto-de-tipos" class="slide level2">
+<h2>O contexto de tipos</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Domínio</th>
+<th>Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><span class="math inline">\(\mathrm{Ty}\)</span></td>
+<td><code>Num</code>, <code>Bool</code> e
+<code>(τ₁, …, τₙ) -&gt; τ</code></td>
+</tr>
+<tr>
+<td><span class="math inline">\(\Gamma \in \mathrm{Ctx} = \mathrm{Var}
+\rightharpoonup \mathrm{Ty}\)</span></td>
+<td>contexto de tipos: nomes → tipos</td>
+</tr>
+</tbody>
+</table>
+<p><span class="math display">\[
+\Gamma[x \mapsto \tau]
+\]</span></p>
+<aside class="notes">
+<p>Para calcular tipos, o verificador precisa de dois ingredientes. O
+primeiro é o domínio dos tipos, Ty: <code>Num</code>, <code>Bool</code>
+e os tipos de função. O segundo é o contexto Γ, que faz para os tipos o
+que o ambiente ρ faz para os valores — associa nomes a elementos de Ty.
+A operação Γ[x ↦ τ] cria um contexto novo, igual a Γ, mas com x
+apontando para τ, escondendo qualquer associação anterior de x.
+Começamos sempre do contexto vazio.</p>
+</aside>
+</section>
+<section id="assinaturas-dos-operadores" class="slide level2">
+<h2>Assinaturas dos operadores</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Operador</th>
+<th><span class="math inline">\(\mathrm{sig}(\texttt{op})\)</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>+</code> <code>-</code> <code>*</code> <code>/</code>
+<code>**</code> (binários)</td>
+<td><span class="math inline">\((\mathtt{Num}, \mathtt{Num}) \to
+\mathtt{Num}\)</span></td>
+</tr>
+<tr>
+<td><code>==</code> <code>&lt;</code></td>
+<td><span class="math inline">\((\mathtt{Num}, \mathtt{Num}) \to
+\mathtt{Bool}\)</span></td>
+</tr>
+<tr>
+<td><code>+</code> <code>-</code> (unários)</td>
+<td><span class="math inline">\(\mathtt{Num} \to
+\mathtt{Num}\)</span></td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>Antes das regras, um ingrediente que já apareceu na Aula 7, agora em
+versão estática: o tipo de cada operador, a assinatura. Ela diz, sem
+executar, o que o lift fazia durante a execução: onde o lift devolveria
+erro, a assinatura simplesmente não deixa a combinação acontecer.
+Reparem que == e &lt; só aceitam Num e devolvem Bool — é a decisão A da
+aula passada, agora em forma de tabela.</p>
+</aside>
+</section>
+<section id="literais" class="slide level2">
+<h2>Literais</h2>
+<p><span class="math display">\[
+\frac{}{\Gamma \vdash n : \mathtt{Num}} \text{(T-Num)}
+\]</span></p>
+<p><span class="math display">\[
+\frac{}{\Gamma \vdash \texttt{verdadeiro} : \mathtt{Bool}}
+\text{(T-Verd)}
+\]</span></p>
+<p><span class="math display">\[
+\frac{}{\Gamma \vdash \texttt{falso} : \mathtt{Bool}} \text{(T-Falso)}
+\]</span></p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dv">42</span>           <span class="co"># Num</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>verdadeiro   <span class="co"># Bool</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>falso        <span class="co"># Bool</span></span></code></pre></div>
+<aside class="notes">
+<p>Começamos pelos casos base: os literais. Um número tem tipo Num,
+ponto. Os dois booleanos têm tipo Bool. Reparem que são axiomas — não
+têm premissa. O tipo é dado de graça, porque o próprio literal já diz
+qual é o tipo do valor.</p>
+</aside>
+</section>
+<section id="variável-e-let" class="slide level2">
+<h2>Variável e <code>let</code></h2>
+<p><span class="math display">\[
+\frac{\Gamma(x) = \tau}{\Gamma \vdash x : \tau} \text{(T-Var)}
+\]</span></p>
+<p><span class="math display">\[
+\frac{
+  \Gamma \vdash e_1 : \tau_1 \qquad
+  \Gamma[x \mapsto \tau_1] \vdash e_2 : \tau_2
+}{
+  \Gamma \vdash \texttt{let } x = e_1 \texttt{ in } e_2 : \tau_2
+} \text{(T-Let)}
+\]</span></p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> x <span class="op">=</span> <span class="dv">2</span> <span class="op">+</span> <span class="dv">3</span> <span class="kw">in</span> x <span class="op">&lt;</span> <span class="dv">10</span>      <span class="co"># Bool</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>x <span class="op">+</span> <span class="dv">1</span>                        <span class="co"># erro: x não declarada</span></span></code></pre></div>
+<aside class="notes">
+<p>Agora, como um nome ganha tipo. A regra T-Var diz: o tipo de x é o
+que está no contexto. Se x não está no contexto, não há regra aplicável
+— e essa ausência é o erro de tipo. O let é o espelho exato do let da
+avaliação: verificamos e₁, descobrimos τ₁, e verificamos o corpo com o
+contexto estendido com x ↦ τ₁. Reparem que o let continua não sendo
+recursivo: e₁ é verificada sem x no contexto.</p>
+</aside>
+</section>
+<section id="operadores" class="slide level2">
+<h2>Operadores</h2>
+<p><span class="math display">\[
+\frac{
+  \Gamma \vdash e_1 : \tau_1 \qquad
+  \Gamma \vdash e_2 : \tau_2 \qquad
+  \mathrm{sig}(\texttt{op}) = (\tau_1, \tau_2) \to \tau
+}{
+  \Gamma \vdash e_1 \texttt{ op } e_2 : \tau
+} \text{(T-Op)}
+\]</span></p>
+<p><span class="math display">\[
+\frac{
+  \Gamma \vdash e : \tau_1 \qquad
+  \mathrm{sig}(\texttt{op}) = \tau_1 \to \tau
+}{
+  \Gamma \vdash \texttt{op } e : \tau
+} \text{(T-OpUn)}
+\]</span></p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="op">&lt;</span> <span class="dv">2</span>            <span class="co"># Bool</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span> <span class="op">+</span> verdadeiro   <span class="co"># erro de tipo</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="op">-</span>verdadeiro      <span class="co"># erro de tipo</span></span></code></pre></div>
+<aside class="notes">
+<p>Para operadores, a regra consulta a assinatura: verifica os dois
+operandos, confere se os tipos casam com o que a assinatura espera, e
+devolve o retorno da assinatura. Se não casam — como em 2 + verdadeiro —
+a terceira premissa falha e o programa é rejeitado. Uma única regra
+cobre todos os operadores binários; a diferença está toda na tabela de
+assinaturas.</p>
+</aside>
+</section>
+<section id="que-tipo-tem-fn-x-num-x-1" class="slide level2">
+<h2>Que tipo tem <code>fn (x: Num) =&gt; x + 1</code>?</h2>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">fn</span> (x: <span class="bu">Num</span>) <span class="op">=&gt;</span> x <span class="op">+</span> <span class="dv">1</span></span></code></pre></div>
+<aside class="notes">
+<p>Até aqui, só o fragmento. Agora a pergunta que motiva as próximas
+regras: qual é o tipo de uma função? Peguem esse exemplo. A anotação diz
+que x é Num; o corpo, x + 1, também é Num. Então essa função recebe um
+Num e devolve um Num. Como escrevemos isso como um tipo — e como
+derivamos com uma regra?</p>
+</aside>
+</section>
+<section id="t-lam" class="slide level2">
+<h2>(T-Lam)</h2>
+<p><span class="math display">\[
+\frac{
+  \Gamma[p_1 \mapsto \tau_1, \ldots, p_n \mapsto \tau_n] \vdash e : \tau
+}{
+  \Gamma \vdash
+  {\color{#1E88E5}\texttt{fn}\ (p_1 : \tau_1, \ldots, p_n : \tau_n)
+\Rightarrow e}
+  :
+  {\color{#D81B60}(\tau_1, \ldots, \tau_n) \to \tau}
+} \quad \text{(T-Lam)}
+\]</span></p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">fn</span> (x: <span class="bu">Num</span>) <span class="op">=&gt;</span> x <span class="op">+</span> <span class="dv">1</span>          <span class="co"># (Num) -&gt; Num</span></span></code></pre></div>
+<aside class="notes">
+<p>A regra da abstração responde: para verificar um fn, estendemos o
+contexto com os parâmetros e seus tipos anotados, e verificamos o corpo.
+O tipo dos parâmetros vem da anotação; o do retorno é calculado a partir
+do corpo. Por isso o fn comum não precisa de anotação de retorno — ele é
+sintetizado. Comparem com a avaliação: lá o corpo não era avaliado na
+criação do closure; aqui ele é verificado, uma única vez, no momento da
+criação do lambda.</p>
+</aside>
+</section>
+<section id="t-app" class="slide level2">
+<h2>(T-App)</h2>
+<p><span class="math display">\[
+\frac{
+  \Gamma \vdash e_f : (\tau_1, \ldots, \tau_n) \to \tau \qquad
+  \Gamma \vdash a_i : \tau_i \quad (1 \le i \le n)
+}{
+  \Gamma \vdash e_f(a_1, \ldots, a_n) : \tau
+} \text{(T-App)}
+\]</span></p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">f</span>(<span class="dv">1</span>)          <span class="co"># ok</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="dv">5</span>(<span class="dv">3</span>)          <span class="co"># 5 não é função</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">f</span>(<span class="dv">1</span>, <span class="dv">2</span>)       <span class="co"># aridade errada</span></span></code></pre></div>
+<aside class="notes">
+<p>A aplicação exige três coisas de uma vez. Primeiro, que e_f tenha
+tipo de função. Segundo, que o número de argumentos bata com o número de
+parâmetros. Terceiro, que cada argumento tenha exatamente o tipo do
+parâmetro correspondente. Se qualquer uma falha, não há derivação. Essas
+três falhas são as contrapartes estáticas dos três erros dinâmicos que
+já conhecíamos: aplicar não-função, aridade errada e argumento de tipo
+errado.</p>
+</aside>
+</section>
+<section id="t-if" class="slide level2">
+<h2>(T-If)</h2>
+<p><span class="math display">\[
+\frac{
+  \Gamma \vdash c : \mathtt{Bool} \qquad
+  \Gamma \vdash e_1 : \tau \qquad
+  \Gamma \vdash e_2 : \tau
+}{
+  \Gamma \vdash \texttt{if}\ c\ \texttt{then}\ e_1\ \texttt{else}\ e_2 :
+\tau
+} \text{(T-If)}
+\]</span></p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">if</span> verdadeiro <span class="kw">then</span> <span class="dv">1</span> <span class="kw">else</span> <span class="dv">2</span> <span class="op">+</span> verdadeiro       <span class="co"># rejeitado</span></span></code></pre></div>
+<aside class="notes">
+<p>O if tem uma regra curiosa: a condição tem que ser Bool, e os dois
+ramos têm que ter o mesmo tipo, que é o tipo do if. Diferente da
+avaliação, que só olha um dos caminhos, o verificador olha os dois —
+porque não sabe qual será escolhido. É por isso que “if verdadeiro then
+1 else 2 + verdadeiro” é rejeitado, mesmo que o else nunca execute.</p>
+</aside>
+</section>
+<section id="t-letrec" class="slide level2">
+<h2>(T-LetRec)</h2>
+<p><span class="math display">\[
+\frac{
+  \begin{matrix}
+  \Gamma_1 = \Gamma[f \mapsto (\tau_1, \ldots, \tau_n) \to \tau_r] \\
+  \Gamma_1[p_1 \mapsto \tau_1, \ldots, p_n \mapsto \tau_n] \vdash e_f :
+\tau_r \\
+  \Gamma_1 \vdash e_2 : \tau
+  \end{matrix}
+}{
+  \Gamma \vdash \texttt{letrec}\ f = \texttt{fn}\ (p_1 \texttt{:}
+\tau_1, \ldots, p_n \texttt{:} \tau_n)\ \texttt{:}\ \tau_r \Rightarrow
+e_f\ \texttt{in}\ e_2 \ :\ \tau
+} \text{(T-LetRec)}
+\]</span></p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">letrec</span> fat <span class="op">=</span> <span class="kw">fn</span> (n: <span class="bu">Num</span>) : <span class="bu">Num</span> <span class="op">=&gt;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">if</span> n <span class="op">==</span> <span class="dv">0</span> <span class="kw">then</span> <span class="dv">1</span> <span class="kw">else</span> n <span class="op">*</span> <span class="fu">fat</span>(n <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="kw">in</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="fu">fat</span>(<span class="dv">5</span>)</span></code></pre></div>
+<aside class="notes">
+<p>A recursão é o caso mais delicado. Para verificar o corpo de fat,
+precisamos do tipo de fat — mas o tipo de fat depende do corpo. A
+anotação de retorno quebra esse ciclo: declaramos o tipo de fat,
+colocamos em Γ₁, e só então verificamos o corpo, conferindo se ele
+realmente tem o retorno prometido. É por isso que o letrec exige a
+anotação de retorno, e o fn comum não.</p>
+</aside>
+</section>
+<section id="exemplo-de-derivação" class="slide level2">
+<h2>Exemplo de derivação</h2>
+<p>Considere o programa abaixo.</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">letrec</span> fat <span class="op">=</span> <span class="kw">fn</span> (n: <span class="bu">Num</span>) : <span class="bu">Num</span> <span class="op">=&gt;</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">if</span> n <span class="op">==</span> <span class="dv">0</span> <span class="kw">then</span> <span class="dv">1</span> <span class="kw">else</span> n <span class="op">*</span> <span class="fu">fat</span>(n <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="kw">in</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="fu">fat</span>(<span class="dv">5</span>)</span></code></pre></div>
+<p>Como as regras vistas nos permitem analisar o programa?</p>
+<div class="fragment">
+<pre class="text"><code>∅ ⊢ letrec fat = … in fat(5) : Num</code></pre>
+<p>Por simplicidade, a primeira linha resumirá o programa inteiro como
+mostrado acima. Vejamos a derivação passo a passo.</p>
+<aside class="notes">
+<p>Vamos ver as regras funcionando juntas num exemplo concreto, o
+fatorial. Mostro o programa e pergunto: como as regras vistas nos
+permitem analisá-lo? A resposta começa assim: o programa inteiro tem
+tipo Num. A partir da próxima linha, por clareza, a árvore resume o
+programa com reticências — e a regra que justifica cada linha aparece ao
+lado dela.</p>
+</aside>
+</div>
+</section>
+<section id="derivação-fat-16" class="slide level2">
+<h2>Derivação: <code>fat</code> (1/6)</h2>
+<pre class="text"><code>∅ ⊢ letrec fat = … in fat(5) : Num                      (T-LetRec)</code></pre>
+<aside class="notes">
+<p>Começamos pelo topo: o programa inteiro tem tipo Num, pela regra
+T-LetRec. Fixem os dois contextos acima — Γ₁ é o contexto vazio
+estendido com fat ↦ (Num) → Num, a anotação de retorno declarando o tipo
+de fat; e Γ₂ é Γ₁ estendido com o parâmetro n ↦ Num.</p>
+</aside>
+<div class="fragment">
+<pre class="text"><code>Γ₁ = ∅[fat ↦ (Num) → Num]    Γ₂ = Γ₁[n ↦ Num]</code></pre>
+</div>
+</section>
+<section id="derivação-fat-26" class="slide level2">
+<h2>Derivação: <code>fat</code> (2/6)</h2>
+<pre class="text"><code>∅ ⊢ letrec fat = … in fat(5) : Num                      (T-LetRec)
+├─ Γ₂ ⊢ if n == 0 then 1 else n * fat(n - 1) : Num      (T-If)
+└─ Γ₁ ⊢ fat(5) : Num                                    (T-App)</code></pre>
+<pre class="text"><code>Γ₁ = ∅[fat ↦ (Num) → Num]    Γ₂ = Γ₁[n ↦ Num]</code></pre>
+<aside class="notes">
+<p>Agora as duas premissas de T-LetRec: a primeira verifica o corpo de
+fat — um if — em Γ₂; a segunda verifica fat(5) em Γ₁. Reparem que fat já
+tem tipo em Γ₁, graças à anotação.</p>
+</aside>
+</section>
+<section id="derivação-fat-36" class="slide level2">
+<h2>Derivação: <code>fat</code> (3/6)</h2>
+<pre class="text"><code>∅ ⊢ letrec fat = … in fat(5) : Num                      (T-LetRec)
+├─ Γ₂ ⊢ if n == 0 then 1 else n * fat(n - 1) : Num      (T-If)
+│  ├─ Γ₂ ⊢ n == 0 : Bool                                (T-Op)
+│  ├─ Γ₂ ⊢ 1 : Num                                      (T-Num)
+│  └─ Γ₂ ⊢ n * fat(n - 1) : Num                         (T-Op)
+└─ Γ₁ ⊢ fat(5) : Num                                    (T-App)</code></pre>
+<pre class="text"><code>Γ₁ = ∅[fat ↦ (Num) → Num]    Γ₂ = Γ₁[n ↦ Num]</code></pre>
+<aside class="notes">
+<p>Abrimos o if, com a regra T-If. A condição n == 0 tem tipo Bool; o
+ramo then, 1, tem tipo Num; e o ramo else, n * fat(n - 1), também tem
+tipo Num — condição Bool e os dois ramos com o mesmo tipo.</p>
+</aside>
+</section>
+<section id="derivação-fat-46" class="slide level2">
+<h2>Derivação: <code>fat</code> (4/6)</h2>
+<pre class="text"><code>∅ ⊢ letrec fat = … in fat(5) : Num                      (T-LetRec)
+├─ Γ₂ ⊢ if n == 0 then 1 else n * fat(n - 1) : Num      (T-If)
+│  ├─ Γ₂ ⊢ n == 0 : Bool                                (T-Op)
+│  ├─ Γ₂ ⊢ 1 : Num                                      (T-Num)
+│  └─ Γ₂ ⊢ n * fat(n - 1) : Num                         (T-Op)
+│     ├─ Γ₂ ⊢ n : Num                                   (T-Var)
+│     └─ Γ₂ ⊢ fat(n - 1) : Num                          (T-App)
+└─ Γ₁ ⊢ fat(5) : Num                                    (T-App)</code></pre>
+<pre class="text"><code>Γ₁ = ∅[fat ↦ (Num) → Num]    Γ₂ = Γ₁[n ↦ Num]</code></pre>
+<aside class="notes">
+<p>Descemos no ramo else: a multiplicação n * fat(n - 1) tem tipo Num
+pela regra T-Op. O primeiro operando, n, tem tipo Num; o segundo, fat(n
+- 1), também.</p>
+</aside>
+</section>
+<section id="derivação-fat-56" class="slide level2">
+<h2>Derivação: <code>fat</code> (5/6)</h2>
+<pre class="text"><code>∅ ⊢ letrec fat = … in fat(5) : Num                      (T-LetRec)
+├─ Γ₂ ⊢ if n == 0 then 1 else n * fat(n - 1) : Num      (T-If)
+│  ├─ Γ₂ ⊢ n == 0 : Bool                                (T-Op)
+│  ├─ Γ₂ ⊢ 1 : Num                                      (T-Num)
+│  └─ Γ₂ ⊢ n * fat(n - 1) : Num                         (T-Op)
+│     ├─ Γ₂ ⊢ n : Num                                   (T-Var)
+│     └─ Γ₂ ⊢ fat(n - 1) : Num                          (T-App)
+│        ├─ Γ₂ ⊢ fat : (Num) → Num                      (T-Var)
+│        └─ Γ₂ ⊢ n - 1 : Num                            (T-Op)
+└─ Γ₁ ⊢ fat(5) : Num                                    (T-App)</code></pre>
+<pre class="text"><code>Γ₁ = ∅[fat ↦ (Num) → Num]    Γ₂ = Γ₁[n ↦ Num]</code></pre>
+<aside class="notes">
+<p>Falta o mais interno: fat(n - 1) tem tipo Num pela regra T-App. fat
+tem tipo (Num) → Num, e o argumento n - 1 tem tipo Num.</p>
+</aside>
+</section>
+<section id="derivação-fat-66" class="slide level2">
+<h2>Derivação: <code>fat</code> (6/6)</h2>
+<pre class="text"><code>∅ ⊢ letrec fat = … in fat(5) : Num                      (T-LetRec)
+├─ Γ₂ ⊢ if n == 0 then 1 else n * fat(n - 1) : Num      (T-If)
+│  ├─ Γ₂ ⊢ n == 0 : Bool                                (T-Op)
+│  ├─ Γ₂ ⊢ 1 : Num                                      (T-Num)
+│  └─ Γ₂ ⊢ n * fat(n - 1) : Num                         (T-Op)
+│     ├─ Γ₂ ⊢ n : Num                                   (T-Var)
+│     └─ Γ₂ ⊢ fat(n - 1) : Num                          (T-App)
+│        ├─ Γ₂ ⊢ fat : (Num) → Num                      (T-Var)
+│        └─ Γ₂ ⊢ n - 1 : Num                            (T-Op)
+└─ Γ₁ ⊢ fat(5) : Num                                    (T-App)
+   ├─ Γ₁ ⊢ fat : (Num) → Num                            (T-Var)
+   └─ Γ₁ ⊢ 5 : Num                                      (T-Num)</code></pre>
+<pre class="text"><code>Γ₁ = ∅[fat ↦ (Num) → Num]    Γ₂ = Γ₁[n ↦ Num]</code></pre>
+<aside class="notes">
+<p>Por fim, fat(5) tem tipo Num pela regra T-App: fat tem tipo (Num) →
+Num e o argumento 5 tem tipo Num. A árvore fecha — e reparem que ela tem
+exatamente a forma de uma árvore de avaliação, só que cada nó é um tipo,
+não um valor. É a mesma disciplina, em outro domínio.</p>
+</aside>
+</section>
+<section id="sem-tipo-o-combinador-m-13" class="slide level2">
+<h2>Sem tipo: o combinador <code>M</code> (1/3)</h2>
+<div class="sourceCode" id="cb24"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="kw">fn</span> (x: <span class="bu">Num</span>) <span class="op">=&gt;</span> <span class="fu">x</span>(x)</span></code></pre></div>
+<pre class="text"><code>∅ ⊢ fn (x: Num) =&gt; x(x) : ?   (T-Lam)</code></pre>
+<pre class="text"><code>Γ₁ = ∅[x ↦ Num]</code></pre>
+<aside class="notes">
+<p>O combinador M aplica x a si mesmo — vamos tentar tipá-lo. Pela regra
+T-Lam, para tipar o fn, verificamos o corpo x(x) num contexto novo. Como
+o parâmetro x tem a anotação Num, esse contexto é Γ₁ = ∅[x ↦ Num].</p>
+</aside>
+</section>
+<section id="sem-tipo-o-combinador-m-23" class="slide level2">
+<h2>Sem tipo: o combinador <code>M</code> (2/3)</h2>
+<pre class="text"><code>∅ ⊢ fn (x: Num) =&gt; x(x) : ?   (T-Lam)
+└─ Γ₁ ⊢ x(x) : ?              (T-App)</code></pre>
+<pre class="text"><code>Γ₁ = ∅[x ↦ Num]</code></pre>
+<aside class="notes">
+<p>O corpo é uma aplicação, x(x). A regra T-App exige que a posição de
+função — aqui o próprio x — tenha um tipo de função. Vamos verificar
+x.</p>
+</aside>
+</section>
+<section id="sem-tipo-o-combinador-m-33" class="slide level2">
+<h2>Sem tipo: o combinador <code>M</code> (3/3)</h2>
+<pre class="text"><code>∅ ⊢ fn (x: Num) =&gt; x(x) : ?   (T-Lam)
+└─ Γ₁ ⊢ x(x) : ?              (T-App)
+   └─ Γ₁ ⊢ x : Num            (T-Var)  ✗  (T-App exige tipo de função)</code></pre>
+<pre class="text"><code>Γ₁ = ∅[x ↦ Num]</code></pre>
+<aside class="notes">
+<p>É aqui que trava. Pela regra T-Var, Γ₁ dá a x o tipo Num — a
+anotação. Mas T-App exige tipo de função, e Num não é. A premissa falha,
+não há derivação. E o ponto é mais forte: qualquer que seja a anotação,
+x teria que ser, ao mesmo tempo, τ e uma função que recebe τ — um tipo
+infinito, que a nossa gramática não gera. Nenhuma anotação salva o
+M.</p>
+</aside>
+</section>
+<section id="o-que-as-regras-garantem" class="slide level2">
+<h2>O que as regras garantem</h2>
+<ul>
+<li><strong>Determinismo</strong>: no máximo um <span
+class="math inline">\(\tau\)</span> por <span
+class="math inline">\((\Gamma, e)\)</span>.</li>
+<li><strong>Terminação</strong>: uma passada, sempre termina.</li>
+<li><strong>Segurança de tipos</strong> (<em>soundness</em>): programa
+aprovado não dá erro de tipo.</li>
+<li><strong>Conservador</strong>: rejeita alguns programas que
+executariam sem erro.</li>
+</ul>
+<aside class="notes">
+<p>Para fechar a semântica estática, quatro propriedades, sem prova, mas
+que valem registrar. O sistema é determinístico: no máximo um tipo por
+expressão e contexto. Ele sempre termina: cada regra fala de
+subexpressões menores. Ele é seguro: programa aprovado não dá erro de
+tipo na execução. E é conservador: rejeita alguns programas que rodariam
+sem erro — o preço de decidir antes de executar.</p>
+</aside>
+</section>
+<section id="das-regras-ao-verificador" class="slide level2 small"
+style="--code-scale: 0.90">
+<h2 class="small" style="--code-scale: 0.90">Das regras ao
+verificador</h2>
+<div class="sourceCode" id="cb31"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> verifica(e, gamma) <span class="op">-&gt;</span> Tipo <span class="op">|</span> Erro:</span>
+<span id="cb31-2"><a href="#cb31-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">match</span> e:</span>
+<span id="cb31-3"><a href="#cb31-3" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Num(_):              <span class="co"># (T-Num)</span></span>
+<span id="cb31-4"><a href="#cb31-4" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> TNum()</span>
+<span id="cb31-5"><a href="#cb31-5" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Bool(_):             <span class="co"># (T-Verd), (T-Falso)</span></span>
+<span id="cb31-6"><a href="#cb31-6" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> TBool()</span>
+<span id="cb31-7"><a href="#cb31-7" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Var(x):              <span class="co"># (T-Var)</span></span>
+<span id="cb31-8"><a href="#cb31-8" aria-hidden="true" tabindex="-1"></a>            <span class="cf">return</span> gamma[x] <span class="cf">if</span> x <span class="kw">in</span> gamma <span class="cf">else</span> Erro(...)</span>
+<span id="cb31-9"><a href="#cb31-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> Let(x, e1, e2):      <span class="co"># (T-Let)</span></span>
+<span id="cb31-10"><a href="#cb31-10" aria-hidden="true" tabindex="-1"></a>            t1 <span class="op">=</span> verifica(e1, gamma)</span>
+<span id="cb31-11"><a href="#cb31-11" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="bu">isinstance</span>(t1, Erro):</span>
+<span id="cb31-12"><a href="#cb31-12" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> t1</span>
+<span id="cb31-13"><a href="#cb31-13" aria-hidden="true" tabindex="-1"></a>            <span class="cf">else</span>:</span>
+<span id="cb31-14"><a href="#cb31-14" aria-hidden="true" tabindex="-1"></a>                <span class="cf">return</span> verifica(e2, {<span class="op">**</span>gamma, x: t1})</span>
+<span id="cb31-15"><a href="#cb31-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">case</span> BinOp(op, e1, e2):                     <span class="co"># (T-Op)</span></span>
+<span id="cb31-16"><a href="#cb31-16" aria-hidden="true" tabindex="-1"></a>            ...</span>
+<span id="cb31-17"><a href="#cb31-17" aria-hidden="true" tabindex="-1"></a>        <span class="co"># (T-OpUn), (T-Lam), (T-App), (T-If) e (T-LetRec): análogas</span></span></code></pre></div>
+<aside class="notes">
+<p>Da especificação à implementação é um passo curto: cada regra vira
+uma cláusula do verificador, como cada regra de avaliação virava uma
+cláusula do eval. O contexto é imutável — estendemos criando um
+dicionário novo. A igualdade de tipos é estrutural. E o verificador para
+no primeiro erro. O main passa a ser lexer, parser, verificador e, só se
+aprovado, interpretador.</p>
+</aside>
+</section>
+<section id="tabela-coluna-tipos" class="slide level2">
+<h2>Tabela: coluna “Tipos”</h2>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Linguagem</th>
+<th>Tipos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>aljabr</code> v3</td>
+<td>dinâmicos</td>
+</tr>
+<tr>
+<td><code>church</code></td>
+<td><strong>estáticos</strong>; anotações nos parâmetros;
+<code>Bool</code> distinto de <code>Num</code>; apagados</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>Para encerrar, atualizamos a tabela de síntese. A coluna “tipos” do
+aljabr v3 era “dinâmicos”; a de church agora é “estáticos”, com
+anotações obrigatórias, Bool distinto de Num e apagamento. Na próxima
+aula, discutimos o que isso significa no mundo das linguagens reais —
+estática versus dinâmica, forte versus fraca.</p>
+</aside>
+</section>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+
+  <!-- reveal.js plugins -->
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/search/search.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/zoom/zoom.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/math/math.js"></script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: true,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'bottom-right',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: false,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: true,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: false,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'default',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: true,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'fade',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 960,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 3.0e-2,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    </body>
+</html>
