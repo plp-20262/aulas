@@ -151,11 +151,12 @@ literais, que valem 1 e 0.</p>
 <section id="um-novo-julgamento" class="slide level2">
 <h2>Um novo julgamento</h2>
 <p><span class="math display">\[
-\Gamma \vdash e : \tau
+\Huge \Gamma \vdash e : \tau
 \]</span></p>
 <p>Lê-se: <em>“sob o contexto <span
-class="math inline">\(\Gamma\)</span>, a expressão <code>e</code> tem
-tipo <span class="math inline">\(\tau\)</span>”</em>.</p>
+class="math inline">\(\Gamma\)</span> (<em>gama</em>), a expressão
+<code>e</code> tem tipo <span class="math inline">\(\tau\)</span>
+(<em>tau</em>)”</em>.</p>
 <p><span class="math display">\[
 \langle e, \rho \rangle \Downarrow v \qquad \text{(avaliação: que
 valor?)}
@@ -188,13 +189,13 @@ está sendo calculado.</p>
 </thead>
 <tbody>
 <tr>
-<td><span class="math inline">\(\mathrm{Ty}\)</span></td>
+<td><span class="math inline">\(\mathrm{Type}\)</span></td>
 <td><code>Num</code>, <code>Bool</code> e
 <code>(τ₁, …, τₙ) -&gt; τ</code></td>
 </tr>
 <tr>
 <td><span class="math inline">\(\Gamma \in \mathrm{Ctx} = \mathrm{Var}
-\rightharpoonup \mathrm{Ty}\)</span></td>
+\rightharpoonup \mathrm{Type}\)</span></td>
 <td>contexto de tipos: nomes → tipos</td>
 </tr>
 </tbody>
@@ -204,12 +205,12 @@ está sendo calculado.</p>
 \]</span></p>
 <aside class="notes">
 <p>Para calcular tipos, o verificador precisa de dois ingredientes. O
-primeiro é o domínio dos tipos, Ty: <code>Num</code>, <code>Bool</code>
-e os tipos de função. O segundo é o contexto Γ, que faz para os tipos o
-que o ambiente ρ faz para os valores — associa nomes a elementos de Ty.
-A operação Γ[x ↦ τ] cria um contexto novo, igual a Γ, mas com x
-apontando para τ, escondendo qualquer associação anterior de x.
-Começamos sempre do contexto vazio.</p>
+primeiro é o domínio dos tipos, Type: <code>Num</code>,
+<code>Bool</code> e os tipos de função. O segundo é o contexto Γ, que
+faz para os tipos o que o ambiente ρ faz para os valores — associa nomes
+a elementos de Type. A operação Γ[x ↦ τ] cria um contexto novo, igual a
+Γ, mas com x apontando para τ, escondendo qualquer associação anterior
+de x. Começamos sempre do contexto vazio.</p>
 </aside>
 </section>
 <section id="assinaturas-dos-operadores" class="slide level2">
@@ -256,14 +257,17 @@ aula passada, agora em forma de tabela.</p>
 <section id="literais" class="slide level2">
 <h2>Literais</h2>
 <p><span class="math display">\[
-\frac{}{\Gamma \vdash n : \mathtt{Num}} \text{(T-Num)}
+\frac{}{{\color{#43A047}\Gamma} \vdash {\color{#1E88E5}n} :
+{\color{#D81B60}\mathtt{Num}}} \text{(T-Num)}
 \]</span></p>
 <p><span class="math display">\[
-\frac{}{\Gamma \vdash \texttt{verdadeiro} : \mathtt{Bool}}
+\frac{}{{\color{#43A047}\Gamma} \vdash
+{\color{#1E88E5}\texttt{verdadeiro}} : {\color{#D81B60}\mathtt{Bool}}}
 \text{(T-Verd)}
 \]</span></p>
 <p><span class="math display">\[
-\frac{}{\Gamma \vdash \texttt{falso} : \mathtt{Bool}} \text{(T-Falso)}
+\frac{}{{\color{#43A047}\Gamma} \vdash {\color{#1E88E5}\texttt{falso}} :
+{\color{#D81B60}\mathtt{Bool}}} \text{(T-Falso)}
 \]</span></p>
 <div class="sourceCode" id="cb2"><pre
 class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dv">42</span>           <span class="co"># Num</span></span>
@@ -279,14 +283,19 @@ qual é o tipo do valor.</p>
 <section id="variável-e-let" class="slide level2">
 <h2>Variável e <code>let</code></h2>
 <p><span class="math display">\[
-\frac{\Gamma(x) = \tau}{\Gamma \vdash x : \tau} \text{(T-Var)}
+\frac{{\color{#43A047}\Gamma}(x) =
+{\color{#D81B60}\tau}}{{\color{#43A047}\Gamma} \vdash {\color{#1E88E5}x}
+: {\color{#D81B60}\tau}} \text{(T-Var)}
 \]</span></p>
 <p><span class="math display">\[
 \frac{
-  \Gamma \vdash e_1 : \tau_1 \qquad
-  \Gamma[x \mapsto \tau_1] \vdash e_2 : \tau_2
+  {\color{#43A047}\Gamma} \vdash {\color{#1E88E5}e_1} :
+{\color{#D81B60}\tau_1} \qquad
+  {\color{#43A047}\Gamma[x \mapsto \tau_1]} \vdash {\color{#1E88E5}e_2}
+: {\color{#D81B60}\tau_2}
 }{
-  \Gamma \vdash \texttt{let } x = e_1 \texttt{ in } e_2 : \tau_2
+  {\color{#43A047}\Gamma} \vdash {\color{#1E88E5}\texttt{let } x = e_1
+\texttt{ in } e_2} : {\color{#D81B60}\tau_2}
 } \text{(T-Let)}
 \]</span></p>
 <div class="sourceCode" id="cb3"><pre
@@ -305,19 +314,24 @@ recursivo: e₁ é verificada sem x no contexto.</p>
 <h2>Operadores</h2>
 <p><span class="math display">\[
 \frac{
-  \Gamma \vdash e_1 : \tau_1 \qquad
-  \Gamma \vdash e_2 : \tau_2 \qquad
-  \mathrm{sig}(\texttt{op}) = (\tau_1, \tau_2) \to \tau
+  {\color{#43A047}\Gamma} \vdash {\color{#1E88E5}e_1} :
+{\color{#D81B60}\tau_1} \qquad
+  {\color{#43A047}\Gamma} \vdash {\color{#1E88E5}e_2} :
+{\color{#D81B60}\tau_2} \qquad
+  \mathrm{sig}(\texttt{op}) = {\color{#D81B60}(\tau_1, \tau_2) \to \tau}
 }{
-  \Gamma \vdash e_1 \texttt{ op } e_2 : \tau
+  {\color{#43A047}\Gamma} \vdash {\color{#1E88E5}e_1 \texttt{ op } e_2}
+: {\color{#D81B60}\tau}
 } \text{(T-Op)}
 \]</span></p>
 <p><span class="math display">\[
 \frac{
-  \Gamma \vdash e : \tau_1 \qquad
-  \mathrm{sig}(\texttt{op}) = \tau_1 \to \tau
+  {\color{#43A047}\Gamma} \vdash {\color{#1E88E5}e} :
+{\color{#D81B60}\tau_1} \qquad
+  \mathrm{sig}(\texttt{op}) = {\color{#D81B60}\tau_1 \to \tau}
 }{
-  \Gamma \vdash \texttt{op } e : \tau
+  {\color{#43A047}\Gamma} \vdash {\color{#1E88E5}\texttt{op } e} :
+{\color{#D81B60}\tau}
 } \text{(T-OpUn)}
 \]</span></p>
 <div class="sourceCode" id="cb4"><pre
@@ -349,9 +363,10 @@ derivamos com uma regra?</p>
 <h2>(T-Lam)</h2>
 <p><span class="math display">\[
 \frac{
-  \Gamma[p_1 \mapsto \tau_1, \ldots, p_n \mapsto \tau_n] \vdash e : \tau
+  {\color{#43A047}\Gamma[p_1 \mapsto \tau_1, \ldots, p_n \mapsto
+\tau_n]} \vdash {\color{#1E88E5}e} : {\color{#D81B60}\tau}
 }{
-  \Gamma \vdash
+  {\color{#43A047}\Gamma} \vdash
   {\color{#1E88E5}\texttt{fn}\ (p_1 : \tau_1, \ldots, p_n : \tau_n)
 \Rightarrow e}
   :
@@ -359,7 +374,7 @@ derivamos com uma regra?</p>
 } \quad \text{(T-Lam)}
 \]</span></p>
 <div class="sourceCode" id="cb6"><pre
-class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">fn</span> (x: <span class="bu">Num</span>) <span class="op">=&gt;</span> x <span class="op">+</span> <span class="dv">1</span>          <span class="co"># (Num) -&gt; Num</span></span></code></pre></div>
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">fn</span> (x: <span class="bu">Num</span>, y: <span class="bu">Num</span>) <span class="op">=&gt;</span> x <span class="op">+</span> y <span class="op">+</span> <span class="dv">1</span>          <span class="co"># (Num, Num) -&gt; Num</span></span></code></pre></div>
 <aside class="notes">
 <p>A regra da abstração responde: para verificar um fn, estendemos o
 contexto com os parâmetros e seus tipos anotados, e verificamos o corpo.
@@ -374,10 +389,13 @@ criação do lambda.</p>
 <h2>(T-App)</h2>
 <p><span class="math display">\[
 \frac{
-  \Gamma \vdash e_f : (\tau_1, \ldots, \tau_n) \to \tau \qquad
-  \Gamma \vdash a_i : \tau_i \quad (1 \le i \le n)
+  {\color{#43A047}\Gamma} \vdash {\color{#1E88E5}e_f} :
+{\color{#D81B60}(\tau_1, \ldots, \tau_n) \to \tau} \qquad
+  {\color{#43A047}\Gamma} \vdash {\color{#1E88E5}a_i} :
+{\color{#D81B60}\tau_i} \quad (1 \le i \le n)
 }{
-  \Gamma \vdash e_f(a_1, \ldots, a_n) : \tau
+  {\color{#43A047}\Gamma} \vdash {\color{#1E88E5}e_f(a_1, \ldots, a_n)}
+: {\color{#D81B60}\tau}
 } \text{(T-App)}
 \]</span></p>
 <div class="sourceCode" id="cb7"><pre
@@ -398,12 +416,15 @@ errado.</p>
 <h2>(T-If)</h2>
 <p><span class="math display">\[
 \frac{
-  \Gamma \vdash c : \mathtt{Bool} \qquad
-  \Gamma \vdash e_1 : \tau \qquad
-  \Gamma \vdash e_2 : \tau
+  {\color{#43A047}\Gamma} \vdash {\color{#1E88E5}c} :
+{\color{#D81B60}\mathtt{Bool}} \qquad
+  {\color{#43A047}\Gamma} \vdash {\color{#1E88E5}e_1} :
+{\color{#D81B60}\tau} \qquad
+  {\color{#43A047}\Gamma} \vdash {\color{#1E88E5}e_2} :
+{\color{#D81B60}\tau}
 }{
-  \Gamma \vdash \texttt{if}\ c\ \texttt{then}\ e_1\ \texttt{else}\ e_2 :
-\tau
+  {\color{#43A047}\Gamma} \vdash {\color{#1E88E5}\texttt{if}\ c\
+\texttt{then}\ e_1\ \texttt{else}\ e_2} : {\color{#D81B60}\tau}
 } \text{(T-If)}
 \]</span></p>
 <div class="sourceCode" id="cb8"><pre
@@ -421,15 +442,18 @@ porque não sabe qual será escolhido. É por isso que “if verdadeiro then
 <p><span class="math display">\[
 \frac{
   \begin{matrix}
-  \Gamma_1 = \Gamma[f \mapsto (\tau_1, \ldots, \tau_n) \to \tau_r] \\
-  \Gamma_1[p_1 \mapsto \tau_1, \ldots, p_n \mapsto \tau_n] \vdash e_f :
-\tau_r \\
-  \Gamma_1 \vdash e_2 : \tau
+  {\color{#43A047}\Gamma_1} = {\color{#43A047}\Gamma[f \mapsto (\tau_1,
+\ldots, \tau_n) \to \tau_r]} \\
+  {\color{#43A047}\Gamma_1[p_1 \mapsto \tau_1, \ldots, p_n \mapsto
+\tau_n]} \vdash {\color{#1E88E5}e_f} : {\color{#D81B60}\tau_r} \\
+  {\color{#43A047}\Gamma_1} \vdash {\color{#1E88E5}e_2} :
+{\color{#D81B60}\tau}
   \end{matrix}
 }{
-  \Gamma \vdash \texttt{letrec}\ f = \texttt{fn}\ (p_1 \texttt{:}
-\tau_1, \ldots, p_n \texttt{:} \tau_n)\ \texttt{:}\ \tau_r \Rightarrow
-e_f\ \texttt{in}\ e_2 \ :\ \tau
+  {\color{#43A047}\Gamma} \vdash {\color{#1E88E5}\texttt{letrec}\ f =
+\texttt{fn}\ (p_1 \texttt{:} \tau_1, \ldots, p_n \texttt{:} \tau_n)\
+\texttt{:}\ \tau_r \Rightarrow e_f\ \texttt{in}\ e_2} \ :\
+{\color{#D81B60}\tau}
 } \text{(T-LetRec)}
 \]</span></p>
 <div class="sourceCode" id="cb9"><pre
