@@ -1,7 +1,7 @@
 # Aula 21 — 30/Nov — Unidade 8 (2/3): tipos estáticos e a linguagem `church`
 
 - Continuação da Unidade 8
-- Veja os [slides da aula](https://plp-20262.github.io/aulas/aula-20/slides/slides.html)
+- Veja os [slides da aula](https://plp-20262.github.io/aulas/aula-21/slides/slides.html)
 
 Na aula passada especificamos `church` **informalmente**: decidimos as regras do
 jogo e mostramos programas que passam e programas que são rejeitados. Hoje
