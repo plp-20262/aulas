@@ -1,6 +1,6 @@
 ---
 title: "Tipos Estáticos"
-subtitle: "Unidade 8 / Aula 20<br>Linguagem Church com Sistema Estático de Tipos"
+subtitle: "Aula 21 / Unidade 8 (1/3)<br>Linguagem Church com Sistema Estático de Tipos"
 author: "Dalton Serey"
 date: "25 de novembro de 2026"
 pagetitle: "Aula 19 — Closures × objetos, encapsulamento e o problema da expressão"
