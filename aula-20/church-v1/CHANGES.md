@@ -219,8 +219,8 @@ verificador para imprimir `verdadeiro : Bool`.
 
 | Domínio                                                               | Descrição                                          |
 |-----------------------------------------------------------------------|----------------------------------------------------|
-| $\mathrm{Ty}$                                                         | Tipos: `Num`, `Bool` e `(τ₁, …, τₙ) -> τ`          |
-| $\Gamma \in \mathrm{Ctx} = \mathrm{Var} \rightharpoonup \mathrm{Ty}$ | **Contexto de tipos**: nomes → tipos               |
+| $\mathrm{Type}$                                                         | Tipos: `Num`, `Bool` e `(τ₁, …, τₙ) -> τ`          |
+| $\Gamma \in \mathrm{Ctx} = \mathrm{Var} \rightharpoonup \mathrm{Type}$ | **Contexto de tipos**: nomes → tipos               |
 
 $\Gamma[x \mapsto \tau]$ estende $\Gamma$ (escondendo associações anteriores de
 $x$); o contexto inicial é $\emptyset$. **Diferente de $\rho$, $\Gamma$ não é

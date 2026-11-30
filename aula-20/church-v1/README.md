@@ -684,8 +684,8 @@ do valor, não o valor.
 
 | Domínio                                                         | Descrição                                                                                      |
 |-----------------------------------------------------------------|------------------------------------------------------------------------------------------------|
-| $\mathrm{Ty}$                                                   | Tipos: `Num`, `Bool` e `(τ₁, …, τₙ) -> τ` (a gramática abstrata de tipos, Seção 2.3)           |
-| $\Gamma \in \mathrm{Ctx} = \mathrm{Var} \rightharpoonup \mathrm{Ty}$ | **Contexto de tipos**: associa nomes a **tipos**                                         |
+| $\mathrm{Type}$                                                   | Tipos: `Num`, `Bool` e `(τ₁, …, τₙ) -> τ` (a gramática abstrata de tipos, Seção 2.3)           |
+| $\Gamma \in \mathrm{Ctx} = \mathrm{Var} \rightharpoonup \mathrm{Type}$ | **Contexto de tipos**: associa nomes a **tipos**                                         |
 
 O contexto $\Gamma$ é para tipos o que o ambiente $\rho$ é para valores. Usamos
 a mesma notação para estendê-lo: $\Gamma[x \mapsto \tau]$ é o contexto igual a
