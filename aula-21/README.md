@@ -11,7 +11,6 @@ inferência**; por fim, como essas regras viram um verificador.
 > A especificação completa está em `church-v1/README.md`; o resumo do que muda
 > em relação a `aljabr` v3 está em `church-v1/CHANGES.md`.
 
----
 
 ## Bloco 4: O que mudou em `aljabr` v3 (rápido)
 
@@ -83,7 +82,6 @@ $$
 Executar um programa de `church` é executar o programa de `aljabr` v3 que
 resulta de apagar as anotações e trocar `verdadeiro`/`falso` por `1`/`0`.
 
----
 
 ## Bloco 5: Um novo julgamento
 
@@ -136,7 +134,6 @@ A assinatura diz, estaticamente, o que o _lift_ faz dinamicamente: onde o
 _lift_ devolveria `erro`, a assinatura simplesmente **não permite** a
 combinação. Note: `==` e `<` só se aplicam a `Num`.
 
----
 
 ## Bloco 6: As regras de tipo
 
@@ -300,7 +297,6 @@ combinador $M$.
   termina). O verificador é **conservador**: rejeita alguns programas que
   executariam sem erro.
 
----
 
 ## Bloco 7: Da especificação à implementação (rápido)
 
@@ -336,18 +332,6 @@ Quatro pontos a guardar:
 
 O código completo está na Seção 5.4 do `church-v1/README.md`.
 
----
-
-## Bloco 8: Tabela de síntese
-
-Preenchemos a coluna "Tipos" na `tabela-design.md`:
-
-| Linguagem | Tipos |
-|---|---|
-| `aljabr` v3 | dinâmicos |
-| `church` | **estáticos**; anotações obrigatórias nos parâmetros; `Bool` distinto de `Num`; apagados na execução |
-
----
 
 ## Resumo
 
@@ -363,7 +347,6 @@ Preenchemos a coluna "Tipos" na `tabela-design.md`:
 5. O verificador é determinístico, sempre termina e é **conservador** (rejeita
    alguns programas corretos, mas nunca deixa passar um erro de tipo).
 
----
 
 ## Para a próxima aula
 
@@ -374,7 +357,6 @@ Na **Aula 22**, discutimos o que significa tudo isso no mundo real:
 - por que provas de *soundness* e a **inferência** de tipos (Hindley–Milner)
   ficam fora de escopo.
 
----
 
 ## Exercícios
 
