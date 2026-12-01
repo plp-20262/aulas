@@ -40,7 +40,7 @@ FLAGS := -t revealjs -s \
          --lua-filter=include-code.lua \
          --syntax-definition=algora.xml \
          --syntax-definition=aljabr.xml \
-         --highlight-style=pygments \
+         --syntax-highlighting=pygments \
          --math-method=mathjax \
          $(LIVE_FLAGS)
 

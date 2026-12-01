@@ -44,13 +44,21 @@ $$
 Na aula passada paramos na promessa do verificador — hoje vamos construir as regras que fazem essa promessa valer. Antes, um acerto de contas rápido. O pipeline ganhou uma etapa nova: o verificador fica entre o parser e o interpretador, opera sobre a AST anotada e só entrega a AST validada para o interpretador. E lembrem o apagamento: as anotações não existem na execução; a única novidade dinâmica são os dois literais, que valem 1 e 0.
 :::
 
-## Um novo julgamento
+## Um novo julgamento {.concept}
 
 $$
 \Huge \Gamma \vdash e : \tau
 $$
 
 Lê-se: *"sob o contexto $\Gamma$ (_gama_), a expressão `e` tem tipo $\tau$ (_tau_)"*.
+
+. . .
+
+<br>
+<br>
+<br>
+
+Cada tipo de [*julgamento*]{.red} dá significados diferentes às expressões:
 
 $$
 \langle e, \rho \rangle \Downarrow v \qquad \text{(avaliação: que valor?)}
@@ -68,11 +76,17 @@ Até agora, toda semântica que fizemos tinha um formato só: uma expressão ava
 
 | Domínio | Descrição |
 |---|---|
-| $\mathrm{Type}$ | `Num`, `Bool` e `(τ₁, …, τₙ) -> τ` |
+| $\mathrm{Type}$ | Universo de tipos:<br>`Num`, `Bool` e `(τ₁, …, τₙ) -> τ` |
 | $\Gamma \in \mathrm{Ctx} = \mathrm{Var} \rightharpoonup \mathrm{Type}$ | contexto de tipos: nomes → tipos |
 
+Notação de extensão do contexto de tipos: 
 $$
 \Gamma[x \mapsto \tau]
+$$
+
+Notação de consulta ao contexto de tipos: 
+$$
+\Gamma(x) = \tau
 $$
 
 ::: notes
@@ -451,9 +465,9 @@ O corpo é uma aplicação, x(x). A regra T-App exige que a posição de funçã
 ## Sem tipo: o combinador `M` (3/3)
 
 ```text
-∅ ⊢ fn (x: Num) => x(x) : ?   (T-Lam)
-└─ Γ₁ ⊢ x(x) : ?              (T-App)
-   └─ Γ₁ ⊢ x : Num            (T-Var)  ✗  (T-App exige tipo de função)
+∅ ⊢ fn (x: Num) => x(x) : ?  (T-Lam)
+└─ Γ₁ ⊢ x(x) : ?             (T-App)
+   └─ Γ₁ ⊢ x : Num           (T-Var) ✗ (T-App exige função)
 ```
 
 ```text
