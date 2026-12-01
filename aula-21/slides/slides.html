@@ -148,8 +148,8 @@ literais, que valem 1 e 0.</p>
 </aside>
 </div>
 </section>
-<section id="um-novo-julgamento" class="slide level2">
-<h2>Um novo julgamento</h2>
+<section id="um-novo-julgamento" class="slide level2 concept">
+<h2 class="concept">Um novo julgamento</h2>
 <p><span class="math display">\[
 \Huge \Gamma \vdash e : \tau
 \]</span></p>
@@ -157,6 +157,10 @@ literais, que valem 1 e 0.</p>
 class="math inline">\(\Gamma\)</span> (<em>gama</em>), a expressão
 <code>e</code> tem tipo <span class="math inline">\(\tau\)</span>
 (<em>tau</em>)”</em>.</p>
+<div class="fragment">
+<p><br> <br> <br></p>
+<p>Cada tipo de <span class="red"><em>julgamento</em></span> dá
+significados diferentes às expressões:</p>
 <p><span class="math display">\[
 \langle e, \rho \rangle \Downarrow v \qquad \text{(avaliação: que
 valor?)}
@@ -173,6 +177,7 @@ introduzimos um segundo julgamento, que responde a outra pergunta: não
 τ”. Mesma notação de Gentzen, mesma ideia de derivação — só muda o que
 está sendo calculado.</p>
 </aside>
+</div>
 </section>
 <section id="o-contexto-de-tipos" class="slide level2">
 <h2>O contexto de tipos</h2>
@@ -190,7 +195,7 @@ está sendo calculado.</p>
 <tbody>
 <tr>
 <td><span class="math inline">\(\mathrm{Type}\)</span></td>
-<td><code>Num</code>, <code>Bool</code> e
+<td>Universo de tipos:<br><code>Num</code>, <code>Bool</code> e
 <code>(τ₁, …, τₙ) -&gt; τ</code></td>
 </tr>
 <tr>
@@ -200,8 +205,13 @@ está sendo calculado.</p>
 </tr>
 </tbody>
 </table>
-<p><span class="math display">\[
+<p>Notação de extensão do contexto de tipos: <span
+class="math display">\[
 \Gamma[x \mapsto \tau]
+\]</span></p>
+<p>Notação de consulta ao contexto de tipos: <span
+class="math display">\[
+\Gamma(x) = \tau
 \]</span></p>
 <aside class="notes">
 <p>Para calcular tipos, o verificador precisa de dois ingredientes. O
@@ -257,17 +267,17 @@ aula passada, agora em forma de tabela.</p>
 <section id="literais" class="slide level2">
 <h2>Literais</h2>
 <p><span class="math display">\[
-\frac{}{{\color{#43A047}\Gamma} \vdash {\color{#1E88E5}n} :
+\frac{}{ {\color{#43A047}\Gamma} \vdash {\color{#1E88E5}n} :
 {\color{#D81B60}\mathtt{Num}}} \text{(T-Num)}
 \]</span></p>
 <p><span class="math display">\[
-\frac{}{{\color{#43A047}\Gamma} \vdash
+\frac{}{ {\color{#43A047}\Gamma} \vdash
 {\color{#1E88E5}\texttt{verdadeiro}} : {\color{#D81B60}\mathtt{Bool}}}
 \text{(T-Verd)}
 \]</span></p>
 <p><span class="math display">\[
-\frac{}{{\color{#43A047}\Gamma} \vdash {\color{#1E88E5}\texttt{falso}} :
-{\color{#D81B60}\mathtt{Bool}}} \text{(T-Falso)}
+\frac{}{ {\color{#43A047}\Gamma} \vdash {\color{#1E88E5}\texttt{falso}}
+: {\color{#D81B60}\mathtt{Bool}}} \text{(T-Falso)}
 \]</span></p>
 <div class="sourceCode" id="cb2"><pre
 class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="dv">42</span>           <span class="co"># Num</span></span>
@@ -283,9 +293,9 @@ qual é o tipo do valor.</p>
 <section id="variável-e-let" class="slide level2">
 <h2>Variável e <code>let</code></h2>
 <p><span class="math display">\[
-\frac{{\color{#43A047}\Gamma}(x) =
-{\color{#D81B60}\tau}}{{\color{#43A047}\Gamma} \vdash {\color{#1E88E5}x}
-: {\color{#D81B60}\tau}} \text{(T-Var)}
+\frac{ {\color{#43A047}\Gamma}(x) = {\color{#D81B60}\tau}}{
+{\color{#43A047}\Gamma} \vdash {\color{#1E88E5}x} :
+{\color{#D81B60}\tau}} \text{(T-Var)}
 \]</span></p>
 <p><span class="math display">\[
 \frac{
@@ -615,9 +625,9 @@ x.</p>
 </section>
 <section id="sem-tipo-o-combinador-m-33" class="slide level2">
 <h2>Sem tipo: o combinador <code>M</code> (3/3)</h2>
-<pre class="text"><code>∅ ⊢ fn (x: Num) =&gt; x(x) : ?   (T-Lam)
-└─ Γ₁ ⊢ x(x) : ?              (T-App)
-   └─ Γ₁ ⊢ x : Num            (T-Var)  ✗  (T-App exige tipo de função)</code></pre>
+<pre class="text"><code>∅ ⊢ fn (x: Num) =&gt; x(x) : ?  (T-Lam)
+└─ Γ₁ ⊢ x(x) : ?             (T-App)
+   └─ Γ₁ ⊢ x : Num           (T-Var) ✗ (T-App exige função)</code></pre>
 <pre class="text"><code>Γ₁ = ∅[x ↦ Num]</code></pre>
 <aside class="notes">
 <p>É aqui que trava. Pela regra T-Var, Γ₁ dá a x o tipo Num — a
