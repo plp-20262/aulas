@@ -20,7 +20,7 @@ estudo. Em breve, divulgo outra lista para estudos… mas sugiro começar por es
   alternativa não escolhida está errada. Este é um exercício de estudo: a
   justificativa é tão importante quanto a resposta em si.
 
-> Como enviar respostas? Em seu repositório, crie o diretório `lista-02`.
+> Como enviar respostas? Em seu repositório, crie o diretório `lista-prova-02`.
 > Dentro dela, você pode copiar este arquivo, para facilitar pra seu trabalho.
 > Para entregar respostas, copie também o arquivo
 > [`respostas.md`](respostas.md) e preencha-o com suas respostas (em markdown).
