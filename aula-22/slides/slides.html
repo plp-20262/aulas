@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="generator" content="pandoc">
+  <meta name="author" content="Dalton Serey">
+  <title>Aula 22 — Tipos estáticos: discussão</title>
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reset.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.css">
+  <style>
+    .reveal .sourceCode {  /* see #7635 */
+      overflow: visible;
+    }
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/theme/white.css" id="theme">
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+  <div class="reveal">
+    <div class="slides">
+
+<section id="title-slide">
+  <h1 class="title">Tipos Estáticos</h1>
+  <p class="subtitle">Aula 22 / Unidade 8 (3/3)<br>Discussão: estática ×
+dinâmica e o jargão ‘forte × fraca’</p>
+  <p class="author">Dalton Serey</p>
+  <p class="date">02 de dezembro de 2026</p>
+</section>
+
+<section id="onde-paramos" class="slide level2">
+<h2>Onde paramos?</h2>
+<p>Projetamos nossa nova LP <span
+class="red"><strong>Church</strong></span></p>
+<ul>
+<li>Church = Aljabr v3 com anotações de tipo</li>
+<li>a LP inclui seu próprio <span class="green"><strong>sistema estático
+de tipos</strong></span></li>
+<li>e a implementação inclui um <span class="blue"><strong>verificador
+estático de tipos</strong></span></li>
+</ul>
+<div class="fragment">
+<p><br> Introduzimos um <span class="purple"><strong>novo tipo de
+julgamento</strong></span>: <span class="red"><span
+class="math inline">\(\Gamma \vdash e : \tau\)</span></span></p>
+<ul>
+<li>demos um significado estático aos programas: <span
+class="green"><strong>tipos</strong></span></li>
+<li>definimos regras para derivar o <em>tipo</em> de toda as expressões
+da LP:
+<ul>
+<li>literais, variáveis, <code>let</code>, operadores</li>
+<li>funções, aplicações, para o <code>if</code> e para
+<code>letrec</code></li>
+</ul></li>
+</ul>
+</div>
+</section>
+<section id="church-tem-semântica-dinâmica-e-estática"
+class="slide level2">
+<h2>Church tem semântica: dinâmica e estática</h2>
+<table>
+<thead>
+<tr>
+<th>Semântica</th>
+<th>significado das expressões</th>
+<th>julgamento</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dinâmica</td>
+<td>valores</td>
+<td><span class="math inline">\(\langle e, \rho \rangle \Downarrow
+v\)</span></td>
+</tr>
+<tr>
+<td>estática</td>
+<td>tipos</td>
+<td><span class="math inline">\(\Gamma \vdash e : \tau\)</span></td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p>Nosso interpretador de Church mostra ambos para cada programa.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>$ python3 church.py</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="op">+</span> <span class="dv">2</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="op">--</span>&gt;  <span class="dv">3</span> : <span class="bu">Num</span>                       <span class="co"># Observe a saída: valor + tipo</span></span></code></pre></div>
+</div>
+<div class="fragment">
+<div class="destaque">
+<p>Demo</p>
+</div>
+</div>
+</section>
+<section id="quais-os-tipos-tipo-1" class="slide level2">
+<h2>Quais os tipos? (tipo 1)</h2>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">fn</span> () <span class="op">=&gt;</span> <span class="dv">1</span></span></code></pre></div>
+<div class="fragment">
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">fn</span> (n: <span class="bu">Num</span>) <span class="op">=&gt;</span> n <span class="op">+</span> <span class="dv">1</span></span></code></pre></div>
+</div>
+<div class="fragment">
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">fn</span> (n: <span class="bu">Num</span>) <span class="op">=&gt;</span> n &gt; <span class="dv">0</span></span></code></pre></div>
+</div>
+<div class="fragment">
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">fn</span> (n: <span class="bu">Num</span>) <span class="op">=&gt;</span> n <span class="op">==</span> falso</span></code></pre></div>
+</div>
+</section>
+<section id="quais-os-tipos-parte-2" class="slide level2">
+<h2>Quais os tipos? (parte 2)</h2>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">letrec</span> fat <span class="op">=</span> <span class="kw">fn</span> (n: <span class="bu">Num</span>) : <span class="bu">Num</span> <span class="op">=&gt;</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">if</span> n <span class="op">==</span> <span class="dv">0</span> <span class="kw">then</span> <span class="dv">1</span> <span class="kw">else</span> n <span class="op">*</span> <span class="fu">fat</span>(n <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="kw">in</span> <span class="fu">fat</span>(<span class="dv">5</span>)</span></code></pre></div>
+<div class="fragment">
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">letrec</span> fat <span class="op">=</span> <span class="kw">fn</span> (n: <span class="bu">Num</span>) : <span class="bu">Num</span> <span class="op">=&gt;</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">if</span> n <span class="op">==</span> <span class="dv">0</span> <span class="kw">then</span> <span class="dv">1</span> <span class="kw">else</span> n <span class="op">*</span> <span class="fu">fat</span>(n <span class="op">-</span> <span class="dv">1</span>)</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="kw">in</span> fat</span></code></pre></div>
+</div>
+<div class="fragment">
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">fn</span> (x: <span class="bu">Num</span>) <span class="op">=&gt;</span> <span class="fu">x</span>(x)</span></code></pre></div>
+<aside class="notes">
+<p>A Unidade 8 se resume a um julgamento novo: Γ ⊢ e : τ — sob o
+contexto Γ, a expressão e tem tipo τ. A partir dele construímos church,
+que é aljabr v3 com anotações e um verificador, e apagamento de tipos na
+execução. A Aula 21 fechou as regras, uma por construção. E vimos um
+exemplo que funciona — o fatorial — e um que não tem tipo, o combinador
+M. Hoje não há construção nova: a pergunta é o que isso tudo significa,
+e onde o verificador acerta e onde ele erra.</p>
+</aside>
+</div>
+</section>
+<section id="hora-do-quiz" class="slide level2 section"
+style="background-color: green;">
+<h2 class="section" style="background-color: green;">Hora do quiz!</h2>
+</section>
+<section id="o-verificador-em-ação-12" class="slide level2 example">
+<h2 class="example">O verificador em ação (1/2)</h2>
+<p><span class="destaque">FORMULÁRIO QUIZ ou mover pro slide 8 ou fazer
+demo</span></p>
+<p><br> Para cada programa, <strong>preveja</strong>: aceito (com que
+tipo) ou rejeitado?</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="dv">42</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>verdadeiro</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span> <span class="op">+</span> verdadeiro</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>(<span class="dv">1</span> <span class="op">&lt;</span> <span class="dv">2</span>) <span class="op">+</span> <span class="dv">1</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="kw">if</span> <span class="dv">0</span> <span class="kw">then</span> <span class="dv">1</span> <span class="kw">else</span> <span class="dv">2</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>verdadeiro <span class="op">==</span> verdadeiro</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> dobro <span class="op">=</span> <span class="kw">fn</span> (x: <span class="bu">Num</span>) <span class="op">=&gt;</span> x <span class="op">*</span> <span class="dv">2</span> <span class="kw">in</span> <span class="fu">dobro</span>(<span class="dv">21</span>)</span></code></pre></div>
+<aside class="notes">
+<p>Vamos usar o verificador de referência como instrumento. Para cada
+programa, antes de eu rodar, quero a previsão de vocês: ele passa e com
+que tipo, ou é rejeitado? Os primeiros sete.</p>
+</aside>
+</section>
+<section id="o-verificador-em-ação-22" class="slide level2 example">
+<h2 class="example">O verificador em ação (2/2)</h2>
+<p><span class="destaque">FORMULÁRIO QUIZ ou mover pro slide 8 ou fazer
+demo</span></p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">letrec</span> fat <span class="op">=</span> <span class="kw">fn</span> (n: <span class="bu">Num</span>) : <span class="bu">Num</span> <span class="op">=&gt;</span> <span class="kw">if</span> n <span class="op">==</span> <span class="dv">0</span> <span class="kw">then</span> <span class="dv">1</span> <span class="kw">else</span> n <span class="op">*</span> <span class="fu">fat</span>(n <span class="op">-</span> <span class="dv">1</span>) <span class="kw">in</span> <span class="fu">fat</span>(<span class="dv">5</span>)</span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> twice <span class="op">=</span> <span class="kw">fn</span> (f: (<span class="bu">Num</span>) <span class="op">-</span>&gt; <span class="bu">Num</span>) <span class="op">=&gt;</span> <span class="kw">fn</span> (x: <span class="bu">Num</span>) <span class="op">=&gt;</span> <span class="fu">f</span>(<span class="fu">f</span>(x)) <span class="kw">in</span> <span class="fu">twice</span>(<span class="kw">fn</span> (n: <span class="bu">Num</span>) <span class="op">=&gt;</span> n <span class="op">+</span> <span class="dv">1</span>)(<span class="dv">0</span>)</span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="kw">fn</span> (x: <span class="bu">Num</span>) <span class="op">=&gt;</span> <span class="fu">x</span>(x)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="kw">letrec</span> f <span class="op">=</span> <span class="kw">fn</span> (n: <span class="bu">Num</span>) : <span class="bu">Num</span> <span class="op">=&gt;</span> verdadeiro <span class="kw">in</span> <span class="fu">f</span>(<span class="dv">1</span>)</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="op">/</span> <span class="dv">0</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="kw">letrec</span> f <span class="op">=</span> <span class="kw">fn</span> (n: <span class="bu">Num</span>) : <span class="bu">Num</span> <span class="op">=&gt;</span> <span class="fu">f</span>(n) <span class="kw">in</span> <span class="fu">f</span>(<span class="dv">1</span>)</span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a><span class="kw">if</span> verdadeiro <span class="kw">then</span> <span class="dv">1</span> <span class="kw">else</span> <span class="dv">2</span> <span class="op">+</span> verdadeiro</span></code></pre></div>
+<aside class="notes">
+<p>E os sete seguintes — alguns são sutis. Prestem atenção especial aos
+três últimos, que são o coração da discussão de hoje.</p>
+</aside>
+</section>
+<section id="aceitos-e-rejeitados" class="slide level2 small">
+<h2 class="small">Aceitos e rejeitados</h2>
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>Resultado</th>
+<th>Por quê</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–2</td>
+<td><code>Num</code>, <code>Bool</code></td>
+<td>literais</td>
+</tr>
+<tr>
+<td>3</td>
+<td>erro</td>
+<td><code>+</code> espera <code>(Num, Num)</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>erro</td>
+<td><code>+</code> recebe <code>(Bool, Num)</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>erro</td>
+<td><code>if</code> exige <code>Bool</code>; <code>0</code> é
+<code>Num</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>erro</td>
+<td>decisão A: <code>==</code> só para <code>Num</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>Num</code> (42)</td>
+<td><code>dobro : (Num) -&gt; Num</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td><code>Num</code> (120)</td>
+<td>tipo de <code>fat</code> declarado na anotação</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>Num</code> (2)</td>
+<td><code>twice</code> monomórfica</td>
+</tr>
+<tr>
+<td>10</td>
+<td>erro</td>
+<td><code>x : Num</code>, não é função</td>
+</tr>
+<tr>
+<td>11</td>
+<td>erro</td>
+<td>corpo <code>Bool</code>, retorno declarado <code>Num</code></td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>Num</code>; executa <code>erro</code></td>
+<td>divisão por zero</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>Num</code>; não termina</td>
+<td>tipos não prometem terminação</td>
+</tr>
+<tr>
+<td>14</td>
+<td>erro</td>
+<td>verificador olha os dois ramos</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>As respostas. Os quatro primeiros e o seis são a decisão A em ação:
+Bool distinto de Num. O cinco é o if exigindo Bool. De 7 a 9, funções
+monomórficas funcionando. Dez e onze são erros de tipo. E as três
+últimas são o coração da discussão: o verificador aceita 1/0, aceita um
+programa que não termina, e rejeita um programa que executaria sem erro.
+Aceito não significa correto.</p>
+</aside>
+</section>
+<section id="o-sistema-de-tipos-não-promete-tudo"
+class="slide level2 small" style="--code-scale: 0.95">
+<h2 class="small" style="--code-scale: 0.95">O sistema de tipos <span
+class="bred">não promete tudo</span></h2>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="op">/</span> <span class="dv">0</span>                          <span class="co"># tipo: Num (executa, mas dá erro)</span></span></code></pre></div>
+<div class="fragment">
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="kw">letrec</span> f <span class="op">=</span> <span class="kw">fn</span> (n: <span class="bu">Num</span>) : <span class="bu">Num</span> <span class="op">=&gt;</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">f</span>(n)</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="kw">in</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="fu">f</span>(<span class="dv">1</span>)                           <span class="co"># tipo: Num (executa, mas não termina!)</span></span></code></pre></div>
+</div>
+<div class="fragment">
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">if</span> verdadeiro</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="kw">then</span> <span class="dv">1</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">else</span> <span class="dv">2</span> <span class="op">+</span> verdadeiro            <span class="co"># tipo: ↑ (rejeitado; conservador)</span></span></code></pre></div>
+</div>
+<div class="fragment">
+<p><br> <span class="destaque">Aceito ≠ correto. Rejeitado ≠
+defeituoso.</span></p>
+<aside class="notes">
+<p>O verificador promete: programa aprovado não dá erro de tipo. Ele não
+promete: que o programa termina; que não há erro em operações parciais
+como a divisão por zero; nem que o programa faz o que o programador
+queria. E ele é conservador: rejeita programas que rodariam sem erro. É
+o preço de decidir antes de executar.</p>
+</aside>
+</div>
+</section>
+<section id="erro-de-tipo-erro-dinâmico" class="slide level2 concept">
+<h2 class="concept">Erro de tipo × erro dinâmico</h2>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>É o quê?</th>
+<th>É sobre o quê?</th>
+<th>Quando é detectado?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Erro dinâmico</td>
+<td>falha na execução</td>
+<td>os valores</td>
+<td>em tempo de execução</td>
+</tr>
+<tr>
+<td>Erro de tipo</td>
+<td>ausência de derivação</td>
+<td>o texto</td>
+<td>em tempo de análise (antes de executar)</td>
+</tr>
+</tbody>
+</table>
+<aside class="notes">
+<p>Uma distinção que vamos precisar sempre. Erro de tipo é a ausência de
+derivação: o programa é rejeitado e nunca executa. Erro dinâmico é uma
+falha na execução de um programa bem tipado. O primeiro é propriedade do
+texto; o segundo, um evento da execução. O verificador elimina os do
+primeiro tipo — e só os do primeiro tipo.</p>
+</aside>
+<div class="fragment">
+<p><br></p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="op">/</span> <span class="dv">0</span>             <span class="co"># erro DINÂMICO: bem tipado; falha na execução</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span> <span class="op">+</span> verdadeiro    <span class="co"># erro de TIPO: rejeitado em tempo de análise</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span>(<span class="dv">3</span>)              <span class="co"># erro de TIPO: (idem)</span></span></code></pre></div>
+</div>
+</section>
+<section id="apagamento-com-tags-de-tipo-mantidas"
+class="slide level2 exemplo">
+<h2 class="exemplo">Apagamento (com <em>tags</em> de tipo mantidas)</h2>
+<p>Optamos pelo <span class="red"><strong>apagamento</strong></span> dos
+tipos</p>
+<ul>
+<li>o parser “<em>apaga</em>” os tipos da AST validada</li>
+<li>na prática, mantemos os tipos, mas o interpretador os ignora</li>
+<li>nossa implementação mantém as <em>tags</em> de tipos e imprime a
+final</li>
+</ul>
+<p>Já vimos isso nos exemplos anteriores…</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>$ python3 church.py</span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> negativo <span class="op">=</span> <span class="kw">fn</span> (n: <span class="bu">Num</span>) <span class="op">=&gt;</span> n <span class="op">&lt;</span> <span class="dv">0</span> <span class="kw">in</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="fu">negativo</span>(<span class="dv">21</span>)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a><span class="op">--</span>&gt;  <span class="dv">0</span> : <span class="bu">Bool</span></span></code></pre></div>
+<aside class="notes">
+<p>O interpretador imprime o valor e o tipo calculado pelo verificador.
+Isso importa por causa do apagamento: falso vale 0, mas o tipo impresso
+é Bool. Sem imprimir o tipo, o Bool se perderia. O valor é o de aljabr
+v3; o tipo é o que o verificador calculou antes.</p>
+</aside>
+</section>
+<section id="e-se-mudarmos-as-decisões" class="slide level2 section">
+<h2 class="section">E se mudarmos as decisões?</h2>
+<aside class="notes">
+<p>Uma boa forma de entendermos um sistema de tipos é pensarmos o que
+seria necessário para mudá-lo. Considere algumas ideias de mudanças e
+vejamos como isso afetaria o design e também como poderíamos efetivar a
+mudança (tanto em nível da especificação formal, como da
+implementação).</p>
+</aside>
+</section>
+<section id="pedido-1-if-com-condição-numérica" class="slide level2">
+<h2>Pedido 1: <code>if</code> com condição numérica</h2>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>…</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> erros <span class="op">=</span> <span class="dv">0</span> <span class="kw">in</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="kw">if</span> erros <span class="kw">then</span> <span class="fu">f</span>() <span class="kw">else</span> <span class="fu">g</span>()        <span class="co"># hoje: rejeitado</span></span></code></pre></div>
+<aside class="notes">
+<p>A melhor forma de entender um sistema de tipos é tentar mudá-lo.
+Primeiro pedido: deixar o if aceitar condição numérica, como em aljabr
+v3. A mudança é uma linha na regra. E o avaliador não muda nada — o eval
+herdado de v3 já aceita número, e por apagamento verdadeiro chega como
+1. Reparem: relaxar o if não toca a decisão A; 2 + (1 &lt; 2) continua
+rejeitado. A regra e a decisão que ela codifica são coisas
+diferentes.</p>
+</aside>
+<div class="fragment">
+<p>Mudança mínima em <code>verifica.py</code>:</p>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># (T-If), relaxada: condição Bool OU Num</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> tc <span class="kw">not</span> <span class="kw">in</span> (TBool(), TNum()):</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> Erro(...)</span></code></pre></div>
+</div>
+<div class="fragment">
+<ul>
+<li>regra de tipo: uma linha</li>
+<li>avaliador: <strong>nada</strong> (o <code>eval</code> herdado de v3
+já aceita número)</li>
+<li>mas… <code>2 + (1 &lt; 2)</code> continua <span
+class="bred">rejeitado</span>: a decisão A não foi tocada</li>
+</ul>
+</div>
+</section>
+<section id="pedido-2-permitir-para-comparar-booleans"
+class="slide level2">
+<h2>Pedido 2: permitir <code>==</code> para comparar booleans</h2>
+<aside class="notes">
+<p>Segundo pedido: comparar booleans. A regra nova é simples — (Bool,
+Bool) -&gt; Bool — mas a implementação não: a tabela SIG guarda uma
+assinatura por operador. Para aceitar duas, ela precisa representar
+sobrecarga. O avaliador continua funcionando, porque verdadeiro e falso
+valem 1 e 0. O ponto conceitual: a mudança é pequena na regra, mas revê
+a decisão A — comparar booleans deixa de ser proibido.</p>
+</aside>
+<div class="fragment">
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>falso <span class="op">==</span> falso      <span class="co"># hoje: rejeitado</span></span></code></pre></div>
+</div>
+<div class="fragment">
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>SIG <span class="op">=</span> {</span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>    ...</span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;==&quot;</span>: ((TNum(), TNum()), TBool()),   <span class="co"># hoje: UMA assinatura</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div>
+</div>
+<div class="fragment">
+<p>Para aceitar as duas, <code>SIG</code> precisa representar
+<strong>sobrecarga</strong>.</p>
+<p>Mas… o avaliador não muda: <code>falso == falso</code> é
+<code>0 == 0</code>.</p>
+</div>
+<div class="fragment">
+<div class="destaque">
+<p>Opção: seguir o caminho de Python, com Bool sendo subtipo de Num</p>
+</div>
+</div>
+</section>
+<section id="pedido-3-adicionar-e" class="slide level2">
+<h2>Pedido 3: adicionar <code>&amp;&amp;</code> e <code>||</code></h2>
+<aside class="notes">
+<p>Terceiro pedido: os operadores lógicos. Aqui há mais trabalho —
+léxico, parser, regra de tipo e avaliador. E há uma decisão que a regra
+de tipo não resolve: o &amp;&amp; é estrito ou curto-circuita? Se for um
+operador binário comum, avalia os dois lados — e falso &amp;&amp; (1/0
+== 1) dá erro. Se quisermos curto-circuito, precisamos de uma regra de
+avaliação nova, como a do if. Moral: a regra de tipo dirá o que será bem
+tipado, não o que será avaliado.</p>
+</aside>
+<div class="fragment">
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 66%" />
+</colgroup>
+<thead>
+<tr>
+<th>Parte</th>
+<th>O que precisa mudar?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>léxico</td>
+<td>adiciona tokens: <code>&amp;&amp;</code>, <code>||</code></td>
+</tr>
+<tr>
+<td>parser</td>
+<td>adiciona regras com a devida precedência</td>
+</tr>
+<tr>
+<td>verificador de tipos</td>
+<td>adiciona uma regra para: <code>(Bool, Bool) -&gt; Bool</code></td>
+</tr>
+<tr>
+<td>avaliador</td>
+<td>adiciona operação, sobre <code>0</code>/<code>1</code>
+(<em>erasure</em>)</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="fragment">
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a>falso &amp;&amp; (<span class="dv">1</span> <span class="op">/</span> <span class="dv">0</span> <span class="op">==</span> <span class="dv">1</span>)     <span class="co"># estrito → erro; curto-circuito → falso</span></span></code></pre></div>
+</div>
+<div class="fragment">
+<p>A regra de tipo diz <strong>o que é bem tipado</strong>; não diz
+<strong>o que é avaliado</strong>.</p>
+</div>
+</section>
+<section id="pedido-4-anotar-o-let" class="slide level2">
+<h2>Pedido 4: anotar o <code>let</code></h2>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> x: <span class="bu">Num</span> <span class="op">=</span> <span class="dv">2</span> <span class="op">+</span> <span class="dv">3</span> <span class="kw">in</span> x <span class="op">*</span> <span class="dv">2</span></span></code></pre></div>
+<aside class="notes">
+<p>Quarto pedido: anotar o let. É o mesmo padrão do letrec — a anotação
+é uma promessa, o verificador confere, e a execução ignora. A diferença
+é que no let a anotação é dispensável do ponto de vista do sistema: o
+tipo de e já é calculável. Ela serve para documentar e para fixar a
+intenção do programador.</p>
+</aside>
+<div class="fragment">
+<ul>
+<li>anotação = <strong>promessa</strong> do programador (como o retorno
+do <code>letrec</code>)</li>
+<li>verificador confere <code>e</code> e usa o tipo declarado para
+<code>x</code></li>
+<li>avaliador ignora (apagamento)</li>
+</ul>
+</div>
+<div class="fragment">
+<div class="destaque">
+<p><strong>Anotar</strong> é declarar uma interface.</p>
+<p><strong>Verificar</strong> é conferir se o corpo a cumpre.</p>
+</div>
+</div>
+</section>
+<section id="pedido-5-remover-o-bool" class="slide level2">
+<h2>Pedido 5: remover o <code>Bool</code></h2>
+<p>Reverter a decisão A: queremos que comparações produzam
+<code>Num</code> e, portanto, que <code>2 + (1 &lt; 2)</code> volte a
+valer <code>3</code>.</p>
+<aside class="notes">
+<p>Quinto pedido, na direção oposta: remover o Bool e voltar à decisão
+A, opção 1. Adevolvamí tudo que usa verdadeiro e falso deixa de compilar
+— léxico, parser, tipos, verificador, avaliador, testes. O contraste que
+interessa: os pedidos de 1 a 4 eram extensões ou mudanças locais; este é
+um redesenho. Remover uma decisão de design é uma mudança global.</p>
+</aside>
+<div class="fragment">
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 66%" />
+</colgroup>
+<thead>
+<tr>
+<th>Parte</th>
+<th>O que muda?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>léxico</td>
+<td>remover <code>VERDADEIRO</code>, <code>FALSO</code>,
+<code>TBOOL</code></td>
+</tr>
+<tr>
+<td>parser</td>
+<td>remover literais e anotações <code>Bool</code></td>
+</tr>
+<tr>
+<td>tipos</td>
+<td>remover <code>TBool</code></td>
+</tr>
+<tr>
+<td>verificador</td>
+<td>ajustar <code>(T-Op)</code>, <code>(T-If)</code>; remover
+<code>(T-Verd)</code>/<code>(T-Falso)</code></td>
+</tr>
+<tr>
+<td>avaliador</td>
+<td>não verá os nós de booleano</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="fragment">
+<p>Os pedidos 1 a 4 são <strong>extensões locais</strong>; este é um
+<strong><em>redesign</em></strong>.</p>
+<p>Logo, <span class="bred">afetaria quase tudo</span>.</p>
+</div>
+</section>
+<section id="o-que-os-pedidos-revelam" class="slide level2">
+<h2>O que os pedidos revelam</h2>
+<aside class="notes">
+<p>A tabela condensa os cinco pedidos. A regra é a apenas parte visível
+do sistema de tipos; o custo está nas outras partes do pipeline e,
+principalmente, nas decisões que a regra fixa. É o mesmo raciocínio das
+Aulas 9 e 14: a decisão vem primeiro, a regra é a consequência
+formal.</p>
+</aside>
+<table>
+<thead>
+<tr>
+<th>Pedido</th>
+<th>Regra</th>
+<th>Outras partes</th>
+<th>Alcance</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>if</code> numérico</td>
+<td>relaxar <code>(T-If)</code></td>
+<td>nada</td>
+<td>local</td>
+</tr>
+<tr>
+<td><code>==</code> em <code>Bool</code></td>
+<td>duas assinaturas</td>
+<td><code>SIG</code></td>
+<td>local (revê A)</td>
+</tr>
+<tr>
+<td><code>&amp;&amp;</code> e <code>||</code></td>
+<td>nova assinatura</td>
+<td>léxico, parser, eval</td>
+<td>extensão</td>
+</tr>
+<tr>
+<td><code>let</code> anotado</td>
+<td>nova premissa</td>
+<td>parser</td>
+<td>extensão</td>
+</tr>
+<tr>
+<td>remover <code>Bool</code></td>
+<td>várias</td>
+<td>tudo</td>
+<td>global</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<div class="destaque">
+<p>Conclusão. Um <span class="bred">sistema</span> de tipos é um
+<strong>artefato de design</strong>: a regra é a parte visível. O custo
+de mudanças inclui o quanto afetará as demais partes da linguagem e nas
+decisões que ela <strong>fixa</strong>.</p>
+</div>
+</div>
+</section>
+<section id="uma-distinção-precisa" class="slide level2 concept">
+<h2 class="concept">Uma distinção precisa</h2>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Sistema estático</th>
+<th>Sistema dinâmico</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Quando verifica?</td>
+<td>antes de executar</td>
+<td>durante a execução</td>
+</tr>
+<tr>
+<td>O que examina?</td>
+<td>a AST</td>
+<td>os valores</td>
+</tr>
+<tr>
+<td>Onde é o erro?</td>
+<td>no programa inteiro</td>
+<td>na operação</td>
+</tr>
+<tr>
+<td>No curso</td>
+<td><code>church</code></td>
+<td><code>aljabr</code>, <code>algora</code>, <code>minitalk</code></td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p>Todas as nossas linguagens anteriores eram dinâmicas (ou sequer eram
+tipadas). <span class="bred">Church</span> é a primeira (e única)
+exceção.</p>
+<aside class="notes">
+<p>Vamos ao vocabulário. Estática versus dinâmica é uma distinção bem
+definida: responde quando se verifica. Antes de executar, sobre o texto
+— estática; durante a execução, sobre os valores — dinâmica. Todas as
+nossas linguagens até aqui eram dinâmicas; church é a primeira com um
+sistema de tipos no sentido próprio.</p>
+</aside>
+</div>
+</section>
+<section id="o-jargão-forte-fraca" class="slide level2 warning">
+<h2 class="warning">O jargão “forte × fraca”</h2>
+<div class="destaque">
+<p><strong>Evite</strong> as expressões “<em>fortemente tipada</em>” e
+“<em>fracamente tipada</em>”. Em particular, se o contexto exigir
+qualquer nível de precisão. É jargão informal, não termos técnicos.</p>
+</div>
+<div class="fragment">
+<h3 id="por-quê">Por quê?</h3>
+<ol type="1">
+<li><strong>Sugerem uma escala linear que não existe</strong>: sistemas
+de tipos diferem em eixos ortogonais.</li>
+<li><strong>Misturam dimensões independentes</strong> (verificação,
+conversões, uso de memória, <em>soundness</em>, etc).</li>
+<li><strong>Não têm definições formais</strong>: diferente de
+<em>estático/dinâmico</em>, <em>sound/unsound</em>,
+<em>safe/unsafe</em>, etc.</li>
+</ol>
+<aside class="notes">
+<p>Agora o aviso que importa. “Fortemente tipada” e “fracamente tipada”
+devem ser evitados. Três motivos. Primeiro: misturam dimensões
+independentes — num texto, “forte” ora quer dizer verificação estática,
+ora ausência de conversões, ora segurança de memória. Segundo: sugerem
+uma escala linear de fraco a forte, que não existe — sistemas de tipos
+diferem em vários eixos ortogonais. Terceiro: não são termos formais,
+com definição aceita; já estático/dinâmico, sound/unsound, safe/unsafe
+são bem definidos.</p>
+</aside>
+</div>
+</section>
+<section id="o-que-dizer-no-lugar" class="slide level2 concept">
+<h2 class="concept">O que dizer no lugar?</h2>
+<aside class="notes">
+<p>No lugar de forte e fraca, diga a propriedade. A tabela separa as
+perguntas: quando se verifica, se as anotações são explícitas ou
+inferidas, se há conversões implícitas, se o sistema é sound, se a
+memória é segura, se os valores carregam tags de tipo. Cada coluna tem
+exemplos. E note: sound é relativo a uma semântica — Haskell é sound no
+fragmento puro, TypeScript é estático mas any o torna unsound. Nenhum
+desses é um selo global.</p>
+</aside>
+<p><span class="bred">Mencione a exata propriedade você quer
+dizer.</span></p>
+<table>
+<thead>
+<tr>
+<th>Dimensão</th>
+<th>Vocabulário preciso</th>
+<th>Exemplos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Quando verifica?</td>
+<td>estática × dinâmica</td>
+<td>Haskell × Python</td>
+</tr>
+<tr>
+<td>Como são as anotações?</td>
+<td>explícitas × inferidas</td>
+<td>Java × ML</td>
+</tr>
+<tr>
+<td>Tem conversões?</td>
+<td>com × sem implícitas</td>
+<td>C × Rust</td>
+</tr>
+<tr>
+<td>Soundness</td>
+<td><em>sound</em> × <em>unsound</em></td>
+<td>Haskell × TypeScript</td>
+</tr>
+<tr>
+<td>É <em>safe</em> p/ memória?</td>
+<td><em>safe</em> × <em>unsafe</em></td>
+<td>Python × C</td>
+</tr>
+<tr>
+<td>Representação em valores?</td>
+<td><em>tagged</em> × <em>untagged</em></td>
+<td>Python × C</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<div class="destaque">
+<p>Percebe como usar <em>fracamente</em> e <em>fortemente</em> é <span
+class="red">reducionismo</span>?</p>
+</div>
+</div>
+</section>
+<section id="exemplo-no-contexto-do-curso" class="slide level2 exemplo">
+<h2 class="exemplo">Exemplo no contexto do curso…</h2>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span> <span class="op">+</span> (<span class="dv">1</span> <span class="op">&lt;</span> <span class="dv">2</span>)            <span class="co"># -&gt; Em Aljabr -&gt; 3</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>                       <span class="co"># -&gt; Em Church -&gt; erro de tipo</span></span></code></pre></div>
+<div class="fragment">
+<p>O programa acima, em Aljabr, vale <code>3</code> porque a comparação
+devolve <strong>número</strong>: não há <code>Bool</code> distinto de
+<code>Num</code>.</p>
+<p>Não é que uma LP seja “<em>fracamente tipada</em>” e a outra
+“<em>fortemente tipada</em>”: é que Aljabr faz <strong>verificação
+dinâmica</strong>, <strong>não tem o tipo Bool</strong>, e, portanto,
+<strong>não tem <em>tagging</em></strong>. Ainda inclui uma
+<strong>decisão de design</strong> sobre comparações.</p>
+<p>Compare com este outro exemplo. Mesma natureza de “texto”, mas produz
+um <span class="bred">erro</span> em execução (tem verificação
+dinâmica).</p>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="dv">2</span> <span class="op">+</span> (<span class="kw">fn</span> (x) <span class="op">=&gt;</span> x)      <span class="co"># -&gt; erro em tempo de execução</span></span></code></pre></div>
+<aside class="notes">
+<p>Voltemos ao exemplo que plantou a unidade, lá na Aula 14. 2 + (1 &lt;
+2) vale 3 porque, em aljabr v3, a comparação devolve um número — não
+existe Bool distinto de Num. Chamar isso de “fraca” não descreve nada; o
+que descreve é verificação dinâmica, sem anotações, e uma decisão de
+design sobre comparações. Church é a mesma coisa, com verificação
+estática, anotações explícitas e Bool distinto de Num.</p>
+</aside>
+</div>
+</section>
+<section id="o-que-se-ganha-e-o-que-se-perde" class="slide level2">
+<h2>O que se ganha e o que se perde</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th></th>
+<th>Estática</th>
+<th>Dinâmica</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Erros</td>
+<td>antes de executar</td>
+<td>só se o caminho rodar</td>
+</tr>
+<tr>
+<td>Documentação</td>
+<td>anotações = contrato</td>
+<td>nomes, testes</td>
+</tr>
+<tr>
+<td>Custo</td>
+<td>anotações, cerimônia</td>
+<td>erros tardios</td>
+</tr>
+<tr>
+<td>Flexibilidade</td>
+<td>rejeita alguns que rodariam</td>
+<td>aceita alguns que falham</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p>Não há lado “<em>certo</em>”: depende do domínio e das preferências
+do <em>designer</em>.</p>
+<aside class="notes">
+<p>Nenhum dos dois lados é o certo. Estática compra erros cedo e
+documentação, custa anotações e conservadorismo. Dinâmica compra
+prototipagem rápida, custa erros tardios. A escolha depende do domínio:
+um compilador ou um sistema financeiro tolera pouca falha em troca de
+verificação; um script prefere o ciclo curto. O importante é saber o que
+se está abrindo mão.</p>
+</aside>
+</div>
+</section>
+<section id="linguagens-reais" class="slide level2">
+<h2>Linguagens reais</h2>
+<table>
+<thead>
+<tr>
+<th>Linguagem</th>
+<th>Verificação</th>
+<th>Anotações</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ML / Haskell</td>
+<td>estática</td>
+<td>inferidas</td>
+</tr>
+<tr>
+<td>Java</td>
+<td>estática</td>
+<td>obrigatórias</td>
+</tr>
+<tr>
+<td>Python</td>
+<td>dinâmica</td>
+<td>opcionais (<code>mypy</code>, <code>pyright</code>)</td>
+</tr>
+<tr>
+<td>JavaScript</td>
+<td>dinâmica</td>
+<td>—</td>
+</tr>
+<tr>
+<td>TypeScript</td>
+<td>estática (apagada)</td>
+<td>opcionais (<code>any</code>)</td>
+</tr>
+<tr>
+<td>C / C++</td>
+<td>estática</td>
+<td>obrigatórias (casts/union)</td>
+</tr>
+<tr>
+<td><code>church</code></td>
+<td>estática</td>
+<td>obrigatórias (parâmetros + <code>letrec</code>)</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p>Ser estática não implica anotações obrigatórias, nem garante
+<em>soundness</em>.</p>
+<aside class="notes">
+<p>O quadro das linguagens reais. Reparem em duas coisas. Primeiro:
+estática não implica anotações obrigatórias — ML e Haskell inferem, Java
+exige, Python e TypeScript permitem anotar. Segundo: estática não
+implica soundness — TypeScript é estático mas any abre um buraco; C é
+estático mas casts e union permitem reinterpretar valores. A decisão B
+de church é uma escolha de projeto, não uma consequência da tipagem
+estática.</p>
+</aside>
+</div>
+</section>
+<section id="variáveis-de-tipo" class="slide level2">
+<h2>Variáveis de tipo</h2>
+<p>Nossa gramática não tem variáveis:</p>
+<pre class="text"><code>tipo ::= Num | Bool | (tipo, ..., tipo) -&gt; tipo</code></pre>
+<div class="fragment">
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="fu">id</span><span class="ot"> ::</span> a <span class="ot">-&gt;</span> a</span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="fu">id</span> x <span class="ot">=</span> x</span></code></pre></div>
+<p><span class="math display">\[\forall a.\ a \to a\]</span></p>
+</div>
+<div class="fragment">
+<p>A identidade não faz nada com o argumento — por isso serve para todo
+tipo.</p>
+<aside class="notes">
+<p>Uma consequência da nossa gramática: não há variáveis de tipo. Em
+church, fn (x: Num) =&gt; x tem tipo (Num) -&gt; Num, e não há como
+escrever a identidade para todo tipo. Em Haskell, a é uma variável de
+tipo que representa qualquer tipo, e id :: a -&gt; a lê-se “para todo a,
+a vai em a”. A identidade serve para todo tipo justamente porque não faz
+nada com o argumento.</p>
+</aside>
+</div>
+</section>
+<section id="instanciação-e-reuso" class="slide level2">
+<h2>Instanciação e reuso</h2>
+<div class="sourceCode" id="cb26"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="fu">id</span> <span class="dv">42</span>      <span class="co">-- a = tipo de 42</span></span>
+<span id="cb26-2"><a href="#cb26-2" aria-hidden="true" tabindex="-1"></a><span class="fu">id</span> <span class="dt">True</span>    <span class="co">-- a = Bool</span></span></code></pre></div>
+<div class="fragment">
+<div class="sourceCode" id="cb27"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> idNum  <span class="op">=</span> <span class="kw">fn</span> (x: <span class="bu">Num</span>)  <span class="op">=&gt;</span> x <span class="kw">in</span> <span class="fu">idNum</span>(<span class="dv">21</span>)</span>
+<span id="cb27-2"><a href="#cb27-2" aria-hidden="true" tabindex="-1"></a><span class="kw">let</span> idBool <span class="op">=</span> <span class="kw">fn</span> (x: <span class="bu">Bool</span>) <span class="op">=&gt;</span> x <span class="kw">in</span> <span class="fu">idBool</span>(verdadeiro)</span></code></pre></div>
+</div>
+<div class="fragment">
+<div class="sourceCode" id="cb28"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="ot">twice ::</span> (a <span class="ot">-&gt;</span> a) <span class="ot">-&gt;</span> a <span class="ot">-&gt;</span> a</span></code></pre></div>
+<aside class="notes">
+<p>Um valor polimórfico é usado em vários tipos pela instanciação: o
+esquema ∀a. a -&gt; a vira o tipo de 42, vira Bool, conforme o contexto.
+Em church, cada tipo exige uma função própria — idNum e idBool, escritas
+duas vezes. O mesmo vale para twice: em Haskell ele é polimórfico, em
+church só existe na forma monomórfica sobre Num. Polimorfismo
+paramétrico é o que permite um código para muitos tipos.</p>
+</aside>
+</div>
+</section>
+<section id="três-polimorfismos" class="slide level2">
+<h2>Três polimorfismos</h2>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>O que é</th>
+<th>Onde aparece</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Paramétrico</td>
+<td>mesmo código para todo tipo</td>
+<td><code>id : ∀a. a -&gt; a</code> (não em <code>church</code>)</td>
+</tr>
+<tr>
+<td>Ad-hoc</td>
+<td>códigos diferentes sob o mesmo nome</td>
+<td><code>==</code> em <code>Bool</code> (Pedido 2)</td>
+</tr>
+<tr>
+<td>Por subtipos</td>
+<td>valor entra onde se espera um supertipo</td>
+<td>ligação tardia (Aulas 18–19)</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p>A palavra “polimorfismo” mistura os três.</p>
+<aside class="notes">
+<p>Não confundir os três polimorfismos. O paramétrico é o mesmo código
+servindo para todo tipo, uniformemente. O ad-hoc é sobrecarga — códigos
+diferentes sob o mesmo nome, escolhidos pelo tipo; o nosso pedido de
+sobrecarregar == era isso. E o por subtipos é o das Aulas 18 e 19, da
+ligação tardia. A palavra polimorfismo mistura os três.</p>
+</aside>
+</div>
+</section>
+<section id="let-polimorfismo" class="slide level2">
+<h2><code>let</code>-polimorfismo</h2>
+<p>A generalização acontece <strong>só no <code>let</code></strong>:</p>
+<pre class="text"><code>let id = fn (x) =&gt; x in id(id)          # bem tipado</code></pre>
+<div class="fragment">
+<p>Dentro de um <code>fn</code>, o parâmetro é
+<strong>monomórfico</strong>:</p>
+<div class="sourceCode" id="cb30"><pre
+class="sourceCode haskell"><code class="sourceCode haskell"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a>\f <span class="ot">-&gt;</span> (f <span class="dv">1</span>, f <span class="dt">True</span>)                     <span class="op">#</span> rejeitado (f com dois tipos)</span></code></pre></div>
+</div>
+<div class="fragment">
+<p>Aceitar o segundo exige polimorfismo de <strong>rank
+superior</strong> — que HM não tem.</p>
+<aside class="notes">
+<p>Uma sutileza do Hindley–Milner. A generalização — transformar um tipo
+em um esquema com ∀ — acontece só em vinculações let, não nos parâmetros
+de uma função. Por isso let id = fn (x) =&gt; x in id(id) é bem tipado:
+a mesma id é usada em dois tipos. Já um parâmetro f é monomórfico: um
+corpo que usasse f em dois tipos diferentes — como f 1 e f True — não
+teria tipo em HM. Aceitar isso exigiria polimorfismo de rank superior.
+Inferência e polimorfismo andam juntos, mas não são a mesma coisa.</p>
+</aside>
+</div>
+</section>
+<section id="por-que-church-não-tem" class="slide level2">
+<h2>Por que <code>church</code> não tem</h2>
+<ul>
+<li>a gramática não tem variáveis de tipo;</li>
+<li>a igualdade é estrutural — não há como <strong>instanciar</strong>
+uma variável;</li>
+<li>anotações não impedem polimorfismo — o que falta é a noção de
+<code>∀</code>.</li>
+</ul>
+<div class="fragment">
+<div class="sourceCode" id="cb31"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="kw">fn</span> (x: a) <span class="op">=&gt;</span> x          <span class="co"># não existe: `a` não é um tipo de `church`</span></span></code></pre></div>
+<aside class="notes">
+<p>Por que church não tem polimorfismo. A gramática não tem variáveis de
+tipo; a igualdade de tipos é estrutural e não há como instanciar uma
+variável; e, importante, as anotações não são o obstáculo — poderíamos
+escrever fn (x: a) =&gt; x com variáveis explícitas. O que falta é a
+própria noção de variável de tipo e de quantificador ∀. É a dívida
+técnica da Aula 20, e o assunto de um curso de tipos.</p>
+</aside>
+</div>
+</section>
+<section id="parametricidade" class="slide level2">
+<h2>Parametricidade</h2>
+<p><span class="math display">\[\forall a.\ a \to a\]</span></p>
+<p>Um termo desse tipo <strong>só pode ser</strong> a identidade (ou não
+terminar).</p>
+<div class="fragment">
+<p>Quanto mais genérico o tipo, mais <strong>restrito</strong> o
+comportamento — o tipo não promete o que o código faz, ele
+<strong>restringe</strong> as opções.</p>
+<aside class="notes">
+<p>Para encerrar o polimorfismo, uma observação sem prova. Um termo do
+tipo ∀a. a -&gt; a só pode ser a identidade: não há como fabricar um
+valor de tipo a do nada, então a única saída é devolver o argumento.
+Isso é a parametricidade — os teoremas de graça do Wadler. Quanto mais
+genérico o tipo, mais restrito o comportamento. É o mesmo espírito da
+segurança de tipos: o verificador não promete o que o programa faz, ele
+restringe as opções.</p>
+</aside>
+</div>
+</section>
+<section id="fora-de-escopo-soundness" class="slide level2">
+<h2>Fora de escopo: <em>soundness</em></h2>
+<ul>
+<li><strong>progresso</strong>: uma expressão fechada e bem tipada é um
+valor ou dá um passo;</li>
+<li><strong>preservação</strong>: se <span class="math inline">\(e :
+\tau\)</span> e <span class="math inline">\(e \longrightarrow
+e&#39;\)</span>, então <span class="math inline">\(e&#39; :
+\tau\)</span>.</li>
+</ul>
+<div class="fragment">
+<div class="sourceCode" id="cb32"><pre
+class="sourceCode aljabr"><code class="sourceCode aljabr"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="dv">1</span> <span class="op">/</span> <span class="dv">0</span>     <span class="co"># bem tipado e devolve erro → o enunciado precisa excluir</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>          <span class="co"># operações parciais</span></span></code></pre></div>
+</div>
+<div class="fragment">
+<p>“Programas bem tipados não dão erro” é um <strong>teorema com
+hipóteses</strong>.</p>
+<aside class="notes">
+<p>O que fica de fora, e por quê. Primeiro, a prova de soundness.
+Enunciamos na Aula 21: se o programa é aprovado, não dá erro de tipo.
+Provar isso é estabelecer progresso e preservação, por indução sobre a
+derivação. E exige uma definição precisa de erro — no nosso caso, 1/0 é
+bem tipado e devolve erro, então o enunciado precisa excluir operações
+parciais. Ou seja: a frase é um teorema com hipóteses, não um slogan.
+Fica para um curso de fundamentos ou de tipos.</p>
+</aside>
+</div>
+</section>
+<section id="fora-de-escopo-hindleymilner" class="slide level2">
+<h2>Fora de escopo: Hindley–Milner</h2>
+<pre class="text"><code>fn (x) =&gt; x        : ∀a. a -&gt; a
+fn (x) =&gt; x + 1    : (Num) -&gt; Num</code></pre>
+<div class="fragment">
+<ul>
+<li>unificação, generalização, <em>let</em>-polimorfismo: um assunto à
+parte;</li>
+<li>as anotações são uma <strong>especificação</strong> que o
+verificador confere;</li>
+<li>para o curso, o objetivo são as <strong>regras</strong>, não o
+algoritmo.</li>
+</ul>
+<aside class="notes">
+<p>Segundo: a inferência de tipos. Se não exigíssemos anotações, o
+verificador poderia inferir — é o Hindley–Milner, com unificação,
+generalização e let-polimorfismo. Não adotamos por três motivos: o
+algoritmo é um assunto à parte; as anotações são uma especificação
+escrita pelo programador, que o verificador confere; e o objetivo do
+curso são as regras, não o algoritmo. A consequência é que church é
+monomórfica.</p>
+</aside>
+</div>
+</section>
+<section id="força-de-especificação" class="slide level2">
+<h2>Força de especificação</h2>
+<table>
+<thead>
+<tr>
+<th>Etapa</th>
+<th>Como se estabelece o que faz</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unidades 1–6</td>
+<td>execução, testes</td>
+</tr>
+<tr>
+<td>Unidade 8</td>
+<td>verificação estática de tipos</td>
+</tr>
+<tr>
+<td>?</td>
+<td>contrato explícito (Aula 28)</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p>De “eu vi funcionar” para “o texto garante” — e a terceira coluna
+fica em aberto.</p>
+<aside class="notes">
+<p>Vamos começar uma linha nova na tabela de síntese. Ela não compara
+linguagens; compara formas de estabelecer o que um programa faz.
+Unidades 1 a 6: execução e testes — confiança empírica. Unidade 8:
+verificação estática — garantia sobre uma classe de erros, antes de
+executar. E a terceira coluna fica em aberto de propósito: contrato
+explícito sobre comportamento, na Aula 28. A pergunta da Aula 19 —
+nomear uma interface basta? — continua em aberto.</p>
+</aside>
+</div>
+</section>
+<section id="fechando-a-coluna-tipos" class="slide level2">
+<h2>Fechando a coluna “tipos”</h2>
+<table>
+<thead>
+<tr>
+<th>Linguagem</th>
+<th>Tipos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>aljabr</code> v3 / v4</td>
+<td>dinâmicos</td>
+</tr>
+<tr>
+<td><code>algora</code></td>
+<td>dinâmicos</td>
+</tr>
+<tr>
+<td><code>church</code></td>
+<td><strong>estáticos</strong>; anotações; verificação antes da
+execução</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p><code>church</code> fecha a coluna — mas não cobre objetos,
+<code>match</code> nem estado: as dimensões são independentes.</p>
+<aside class="notes">
+<p>Fechamos a coluna tipos da tabela de síntese. Aljabr e algora:
+dinâmicos. Church: estáticos, com anotações e verificação antes da
+execução. Mas note o que church não cobre: objetos, match, estado. Um
+sistema de tipos para algora ou para aljabr v4 seria outra extensão. As
+dimensões são independentes — essa é a tese da Aula 23.</p>
+</aside>
+</div>
+</section>
+<section id="tarefa-estender-o-verificador" class="slide level2">
+<h2>Tarefa: estender o verificador</h2>
+<table>
+<thead>
+<tr>
+<th>Opção</th>
+<th>Dificuldade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. <code>&amp;&amp;</code> e <code>\|\|</code></td>
+<td>média</td>
+</tr>
+<tr>
+<td>B. retorno opcional em <code>fn</code></td>
+<td>média</td>
+</tr>
+<tr>
+<td>C. <code>let</code> anotado</td>
+<td>média</td>
+</tr>
+<tr>
+<td>D. <code>if</code> numérico</td>
+<td>fácil</td>
+</tr>
+<tr>
+<td>E. <code>==</code> em <code>Bool</code></td>
+<td>fácil/média</td>
+</tr>
+<tr>
+<td>F. remover <code>Bool</code></td>
+<td>difícil</td>
+</tr>
+</tbody>
+</table>
+<div class="fragment">
+<p>Entregável: código + testes + relatório de uma página (regras,
+aceitos/rejeitados, o que continua conservador).</p>
+<aside class="notes">
+<p>A tarefa substitui a sessão de exercícios. Escolham uma extensão,
+implementem no fork de church e escrevam os testes. As opções vão de
+fácil a difícil. O entregável: código, testes de programas aceitos e
+rejeitados, e um relatório de uma página dizendo quais regras mudaram, o
+que passou a ser aceito ou rejeitado, e o que continua conservador.
+Dúvidas na Aula 24 ou na revisão.</p>
+</aside>
+</div>
+</section>
+<section id="próxima-aula" class="slide level2">
+<h2>Próxima aula</h2>
+<ul>
+<li><strong>Aula 23</strong> — Unidade 9: síntese (retomar a tabela
+inteira)</li>
+<li><strong>Aula 24</strong> — folga / 2ª aula da Unidade 9</li>
+<li><strong>Aula 25</strong> — revisão para a Prova 2</li>
+</ul>
+<div class="fragment">
+<p>Tragam a tabela preenchida — e uma linguagem real para
+posicionar.</p>
+<aside class="notes">
+<p>Na próxima aula, a síntese: retomamos a tabela construída desde a
+Aula 14 e a discutimos por inteiro. A tese: uma linguagem não é
+funcional porque alguém deu a ela esse rótulo — ela é funcional por
+causa das escolhas que faz. Tragam a tabela e escolham uma linguagem
+real para posicionar. A Aula 24 é a folga ou a segunda aula da Unidade
+9, e a 25 é a revisão.</p>
+</aside>
+</div>
+</section>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/dist/reveal.js"></script>
+
+  <!-- reveal.js plugins -->
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/notes/notes.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/search/search.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/zoom/zoom.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/reveal.js@5.1.0/plugin/math/math.js"></script>
+
+  <script>
+
+      // Full list of configuration options available at:
+      // https://revealjs.com/config/
+      Reveal.initialize({
+        // Display controls in the bottom right corner
+        controls: false,
+
+        // Help the user learn the controls by providing hints, for example by
+        // bouncing the down arrow when they first encounter a vertical slide
+        controlsTutorial: true,
+
+        // Determines where controls appear, "edges" or "bottom-right"
+        controlsLayout: 'bottom-right',
+
+        // Visibility rule for backwards navigation arrows; "faded", "hidden"
+        // or "visible"
+        controlsBackArrows: 'faded',
+
+        // Display a presentation progress bar
+        progress: false,
+
+        // Display the page number of the current slide
+        slideNumber: 'c/t',
+
+        // 'all', 'print', or 'speaker'
+        showSlideNumber: 'all',
+
+        // Add the current slide number to the URL hash so that reloading the
+        // page/copying the URL will return you to the same slide
+        hash: false,
+
+        // Start with 1 for the hash rather than 0
+        hashOneBasedIndex: false,
+
+        // Flags if we should monitor the hash and change slides accordingly
+        respondToHashChanges: true,
+
+        // Push each slide change to the browser history
+        history: false,
+
+        // Enable keyboard shortcuts for navigation
+        keyboard: true,
+
+        // Enable the slide overview mode
+        overview: true,
+
+        // Disables the default reveal.js slide layout (scaling and centering)
+        // so that you can use custom CSS layout
+        disableLayout: false,
+
+        // Vertical centering of slides
+        center: false,
+
+        // Enables touch navigation on devices with touch input
+        touch: true,
+
+        // Loop the presentation
+        loop: false,
+
+        // Change the presentation direction to be RTL
+        rtl: false,
+
+        // see https://revealjs.com/vertical-slides/#navigation-mode
+        navigationMode: 'default',
+
+        // Randomizes the order of slides each time the presentation loads
+        shuffle: false,
+
+        // Turns fragments on and off globally
+        fragments: true,
+
+        // Flags whether to include the current fragment in the URL,
+        // so that reloading brings you to the same fragment position
+        fragmentInURL: true,
+
+        // Flags if the presentation is running in an embedded mode,
+        // i.e. contained within a limited portion of the screen
+        embedded: false,
+
+        // Flags if we should show a help overlay when the questionmark
+        // key is pressed
+        help: true,
+
+        // Flags if it should be possible to pause the presentation (blackout)
+        pause: true,
+
+        // Flags if speaker notes should be visible to all viewers
+        showNotes: false,
+
+        // Global override for autoplaying embedded media (null/true/false)
+        autoPlayMedia: null,
+
+        // Global override for preloading lazy-loaded iframes (null/true/false)
+        preloadIframes: null,
+
+        // Number of milliseconds between automatically proceeding to the
+        // next slide, disabled when set to 0, this value can be overwritten
+        // by using a data-autoslide attribute on your slides
+        autoSlide: 0,
+
+        // Stop auto-sliding after user input
+        autoSlideStoppable: true,
+
+        // Use this method for navigation when auto-sliding
+        autoSlideMethod: null,
+
+        // Specify the average time in seconds that you think you will spend
+        // presenting each slide. This is used to show a pacing timer in the
+        // speaker view
+        defaultTiming: null,
+
+        // Enable slide navigation via mouse wheel
+        mouseWheel: false,
+
+        // The display mode that will be used to show slides
+        display: 'block',
+
+        // Hide cursor if inactive
+        hideInactiveCursor: true,
+
+        // Time before the cursor is hidden (in ms)
+        hideCursorTime: 5000,
+
+        // Opens links in an iframe preview overlay
+        previewLinks: false,
+
+        // Transition style (none/fade/slide/convex/concave/zoom)
+        transition: 'none',
+
+        // Transition speed (default/fast/slow)
+        transitionSpeed: 'default',
+
+        // Transition style for full page slide backgrounds
+        // (none/fade/slide/convex/concave/zoom)
+        backgroundTransition: 'fade',
+
+        // Number of slides away from the current that are visible
+        viewDistance: 3,
+
+        // Number of slides away from the current that are visible on mobile
+        // devices. It is advisable to set this to a lower number than
+        // viewDistance in order to save resources.
+        mobileViewDistance: 2,
+
+        // The "normal" size of the presentation, aspect ratio will be preserved
+        // when the presentation is scaled to fit different resolutions. Can be
+        // specified using percentage units.
+        width: 1280,
+
+        height: 960,
+
+        // Factor of the display size that should remain empty around the content
+        margin: 3.0e-2,
+
+        math: {
+          mathjax: 'https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js',
+          config: 'TeX-AMS_HTML-full',
+          tex2jax: {
+            inlineMath: [['\\(','\\)']],
+            displayMath: [['\\[','\\]']],
+            balanceBraces: true,
+            processEscapes: false,
+            processRefs: true,
+            processEnvironments: true,
+            preview: 'TeX',
+            skipTags: ['script','noscript','style','textarea','pre','code'],
+            ignoreClass: 'tex2jax_ignore',
+            processClass: 'tex2jax_process'
+          },
+        },
+
+        // reveal.js plugins
+        plugins: [
+          RevealMath,
+          RevealNotes,
+          RevealSearch,
+          RevealZoom
+        ]
+      });
+    </script>
+    <script>addEventListener("DOMContentLoaded",()=>{const go=()=>{const secs=[...document.querySelectorAll(".reveal .slides section")].filter(s=>!s.querySelector("section"));const cur=secs.map(s=>s.textContent.replace(/\s+/g," ")+"|"+s.querySelectorAll("*").length);const prev=JSON.parse(sessionStorage.getItem("r-secs")||"[]");sessionStorage.setItem("r-secs",JSON.stringify(cur));let target=cur.findIndex((v,i)=>v!==prev[i]);if(target<0)target=Number(sessionStorage.getItem("r-idx")||0);const indices=Reveal.getIndices(secs[target]);if(indices)Reveal.slide(indices.h,indices.v,0);Reveal.on("slidechanged",()=>{const i=secs.indexOf(Reveal.getCurrentSlide());if(i>=0)sessionStorage.setItem("r-idx",i)})};Reveal.isReady()?go():Reveal.on("ready",go)});</script>
+    </body>
+</html>
