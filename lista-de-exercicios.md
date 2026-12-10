@@ -1,21 +1,31 @@
 # Lista de Exercícios — Paradigmas de Linguagens de Programação (Unidades 5–9)
 
-> 20 exercícios cobrindo as Unidades 5 a 9, agrupados por unidade. Exercícios
-> que tratam do mesmo conceito aparecem em sequência, para facilitar o estudo.
->
-> **Instruções:**
-> - **Seleção única:** marque uma única alternativa.
-> - **Múltipla escolha:** marque **todas** as corretas.
-> - **Associação:** associe cada item numerado (1, 2, 3, …) a uma única letra.
-> - **Resposta curta:** escreva apenas o valor pedido.
-> - **Justificativa obrigatória:** em **todos** os exercícios, além de indicar a
->   resposta, escreva uma **breve justificativa/explicação** do seu raciocínio
->   (poucas frases). Nos exercícios que pedem, explique também por que cada
->   alternativa não escolhida está errada. Este é um exercício de estudo: a
->   justificativa é tão importante quanto a resposta em si.
+Lista com 20 exercícios cobrindo as Unidades 5 a 9, agrupados por unidade.
+Exercícios que tratam do mesmo conceito aparecem em sequência, para facilitar o
+estudo. Em breve, divulgo outra lista para estudos… mas sugiro começar por esta!
 
-> IMPORTANTE: faça os exercícios até o sábado! No domingo divulgarei o gabarito
-> de respostas desta lista, pra que você possa estudar por elas.
+> IMPORTANTE: você deve enviar estes exercícios até o sábado às 23h59! No
+> domingo divulgarei o gabarito de respostas da lista, pra que você possa
+> estudar por elas.
+
+**Instruções:**
+
+- **Seleção única:** marque uma única alternativa.
+- **Múltipla escolha:** marque **todas** as corretas.
+- **Associação:** associe cada item numerado (1, 2, 3, …) a uma única letra.
+- **Resposta curta:** escreva apenas o valor pedido.
+- **Justificativa obrigatória:** em **todos** os exercícios, além de indicar a
+  resposta, escreva uma **breve justificativa/explicação** do seu raciocínio
+  (poucas frases). Nos exercícios que pedem, explique também por que cada
+  alternativa não escolhida está errada. Este é um exercício de estudo: a
+  justificativa é tão importante quanto a resposta em si.
+
+> Como enviar respostas? Em seu repositório, crie o diretório `lista-02`.
+> Dentro dela, você pode copiar este arquivo, para facilitar pra seu trabalho.
+> Para entregar respostas, copie também o arquivo `respostas.md` e preencha-o
+> com suas respostas (em markdown). Não altere o markup dos _headings_, pra
+> facilitar a avaliação semi-automatizada.
+
 
 ## Unidade 5 — Estado e mutação
 
