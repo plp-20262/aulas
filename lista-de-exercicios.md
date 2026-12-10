@@ -14,6 +14,8 @@
 >   alternativa não escolhida está errada. Este é um exercício de estudo: a
 >   justificativa é tão importante quanto a resposta em si.
 
+> IMPORTANTE: faça os exercícios até o sábado! No domingo divulgarei o gabarito
+> de respostas desta lista, pra que você possa estudar por elas.
 
 ## Unidade 5 — Estado e mutação
 
