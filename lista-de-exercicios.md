@@ -22,9 +22,10 @@ estudo. Em breve, divulgo outra lista para estudos… mas sugiro começar por es
 
 > Como enviar respostas? Em seu repositório, crie o diretório `lista-02`.
 > Dentro dela, você pode copiar este arquivo, para facilitar pra seu trabalho.
-> Para entregar respostas, copie também o arquivo `respostas.md` e preencha-o
-> com suas respostas (em markdown). Não altere o markup dos _headings_, pra
-> facilitar a avaliação semi-automatizada.
+> Para entregar respostas, copie também o arquivo
+> [`respostas.md`](respostas.md) e preencha-o com suas respostas (em markdown).
+> Não altere o markup dos _headings_, pra facilitar a avaliação
+> semi-automatizada.
 
 
 ## Unidade 5 — Estado e mutação
