@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini-LPs — Grafo de derivação das linguagens</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topo">
+    <div class="topo-titulo">
+      <h1>Mini-LPs</h1>
+      <p>Grafo de derivação das mini-linguagens construídas no curso de Paradigmas de Linguagens de Programação</p>
+    </div>
+    <div class="topo-acoes">
+      <button id="btn-organizar" class="botao" type="button">Reorganizar grafo</button>
+    </div>
+  </header>
+
+  <main class="conteudo">
+    <section class="area-grafo">
+      <svg id="grafo" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Grafo de derivação das linguagens"></svg>
+      <div class="dica">Arraste os nós para reposicionar · Clique em um nó para ver os conceitos adicionados por aquela linguagem</div>
+    </section>
+
+    <aside class="painel" id="painel">
+      <div class="painel-vazio" id="painel-vazio">
+        <div class="emblema">◉</div>
+        <h2>Selecione uma linguagem</h2>
+        <p>Clique em qualquer nó do grafo para ver o que aquela versão acrescentou em relação à anterior.</p>
+        <div class="legenda" id="legenda"></div>
+      </div>
+
+      <div class="painel-detalhe" id="painel-detalhe" hidden>
+        <button class="fechar" id="btn-fechar" type="button" aria-label="Fechar">×</button>
+        <div id="detalhe-conteudo"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
