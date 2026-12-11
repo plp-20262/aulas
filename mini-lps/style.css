@@ -223,6 +223,43 @@ body {
   color: var(--texto);
 }
 
+.aulas-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.link-aula {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--borda);
+  background: var(--fundo-cartao);
+  color: var(--acento);
+  text-decoration: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.link-aula:hover {
+  border-color: var(--acento);
+  background: var(--acento-suave);
+}
+
+.aulas-conceito {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.aulas-conceito .link-aula {
+  font-size: 10.5px;
+  padding: 1px 6px;
+}
+
 .bloco {
   margin-top: 20px;
 }

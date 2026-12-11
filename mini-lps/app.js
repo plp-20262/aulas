@@ -14,127 +14,189 @@ const FAMILIAS = {
   church:   { cor: "#f472b6", rotulo: "church — tipos estáticos" },
 };
 
+/* diretório de cada aula no repositório do curso */
+const URL_BASE_AULAS = "https://github.com/plp-20262/aulas/tree/main";
+
+/* os textos vêm do próprio arquivo, mas escapamos para não quebrar o HTML */
+function escapar(texto) {
+  return String(texto).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+}
+
 const LINGUAGENS = [
   {
     id: "rpn",
     nome: "rpn",
     familia: "rpn",
-    aula: "Aulas 01–02",
+    aulas: ["aula-01", "aula-02"],
     unidade: "Unidade 1",
     descricao: "Aritmética em notação polonesa reversa: o primeiro interpretador do curso, que inaugura o pipeline de processamento de uma linguagem.",
     conceitos: [
-      "Notação polonesa reversa (RPN): operandos antes do operador",
-      "Pipeline léxico → sintático → semântico (lexer, parser, interpretador)",
-      "Avaliação por pilha e tabela de rastreamento (estado da computação)",
-      "Semântica operacional de pequeno passo (regras de transição)",
-      "Tratamento monádico de erros",
+      { texto: "Notação infixa, prefixa (polonesa) e RPN: por que a RPN dispensa parênteses e regras de precedência.", aulas: ["aula-01"] },
+      { texto: "Pipeline léxico → sintático → semântico (lexer, parser, interpretador).", aulas: ["aula-01", "aula-02"] },
+      { texto: "Avaliação por pilha e tabela de rastreamento (estado da computação).", aulas: ["aula-01"] },
+      { texto: "Semântica operacional de pequeno passo (regras de transição).", aulas: ["aula-02"] },
+      { texto: "Tratamento monádico de erros: erros como significados possíveis de programas.", aulas: ["aula-02"] },
+      { texto: "Meta-linguagens de especificação: linguagem natural, implementação de referência, REGEX para o léxico e BNF para a sintaxe.", aulas: ["aula-02"] },
+      { texto: "Especificação × implementação: a implementação de referência como especificação executável.", aulas: ["aula-02"] },
+      { texto: "Erros léxicos, sintáticos e semânticos e as responsabilidades de cada etapa do pipeline.", aulas: ["aula-01", "aula-02"] },
     ],
   },
   {
     id: "mlisp",
     nome: "mlisp",
     familia: "mlisp",
-    aula: "Aulas 03–05",
+    aulas: ["aula-03", "aula-04", "aula-05"],
     unidade: "Unidade 2",
     descricao: "Expressões-S, em que a sintaxe concreta é literalmente a AST; aqui o léxico e a sintaxe são formalizados com REGEX, BNF e EBNF.",
     conceitos: [
-      "Expressões-S: notação prefixa totalmente parentizada",
-      "Sintaxe concreta idêntica à sintaxe abstrata (AST)",
-      "Parser por pareamento de parênteses e avaliador recursivo",
-      "Operações de aridade variável e entrada de dados `?`",
-      "Léxico formalizado com REGEX e sintaxe com BNF/EBNF",
-      "Parser descendente recursivo derivado da gramática",
+      { texto: "Expressões-S: notação prefixa totalmente parentizada.", aulas: ["aula-03"] },
+      { texto: "AST (árvore de sintaxe abstrata); sintaxe concreta idêntica à sintaxe abstrata.", aulas: ["aula-03"] },
+      { texto: "Avaliador recursivo sobre listas Python aninhadas (a estrutura já é a AST).", aulas: ["aula-03"] },
+      { texto: "Operações de aridade variável e entrada de dados `?`.", aulas: ["aula-04"] },
+      { texto: "Léxico formalizado com REGEX e sintaxe com BNF; exemplo de derivação sintática.", aulas: ["aula-04"] },
+      { texto: "Parser descendente recursivo derivado da gramática; uso de `peek`/lookahead.", aulas: ["aula-04"] },
+      { texto: "BNF × EBNF: EBNF como alternativa mais compacta para expressar a gramática.", aulas: ["aula-05"] },
+      { texto: "Sintaxe concreta × sintaxe abstrata: a mesma AST pode ser escrita de mais de uma forma.", aulas: ["aula-05", "aula-06"] },
     ],
   },
   {
     id: "calc",
     nome: "calc",
     familia: "calc",
-    aula: "Aulas 06–08",
+    aulas: ["aula-05", "aula-06", "aula-07", "aula-08"],
     unidade: "Unidades 2–3",
     descricao: "Notação infixa convencional, com precedência e associatividade, e a semântica operacional big-step.",
     conceitos: [
-      "Notação infixa (operador entre operandos)",
-      "Aridade, associatividade e precedência de operadores",
-      "Eliminação de recursão à esquerda e fatoração (gramática LL(1))",
-      "Semântica operacional big-step: ⟨e, ρ⟩ ⇓ v",
-      "Regras de erro (DivZero e propagação ErrEsq/ErrDir)",
-      "Operadores unários e operações semânticas totais (lift)",
+      { texto: "Notação infixa (operador entre operandos).", aulas: ["aula-05"] },
+      { texto: "Aridade, associatividade e precedência de operadores.", aulas: ["aula-05"] },
+      { texto: "Gramáticas BNF e EBNF; projeto da gramática e derivações sintáticas.", aulas: ["aula-05"] },
+      { texto: "Transformações de gramáticas: eliminação de produções vazias, eliminação de recursão à esquerda e fatoração à esquerda (gramática LL(1)).", aulas: ["aula-06"] },
+      { texto: "Parser descendente recursivo derivado da gramática.", aulas: ["aula-06"] },
+      { texto: "RPN, expressões-S e notação infixa produzem a mesma AST: sintaxe e semântica são dimensões independentes.", aulas: ["aula-06"] },
+      { texto: "Semântica operacional big-step/natural: julgamento ⟨e, ρ⟩ ⇓ v e regras de inferência (dedução natural).", aulas: ["aula-07"] },
+      { texto: "Domínios semânticos: Val, Env e Erro; ambientes vazios em calc.", aulas: ["aula-07"] },
+      { texto: "Regras de erro: DivZero e propagação ErrEsq/ErrDir.", aulas: ["aula-07"] },
+      { texto: "Operadores unários e operações semânticas totais via lift.", aulas: ["aula-08"] },
     ],
   },
   {
     id: "aljabr",
-    nome: "aljabr",
+    nome: "aljabr v3",
     familia: "aljabr",
-    aula: "Aulas 08–17",
-    unidade: "Unidades 3–4 e 7",
-    descricao: "A linguagem funcional do curso: variáveis e ambientes, funções e closures, recursão e, ao final, tipos algébricos com `match`.",
+    aulas: ["aula-08", "aula-09", "aula-11", "aula-12", "aula-14", "aula-15"],
+    unidade: "Unidades 3–4",
+    descricao: "A linguagem funcional do curso até a v3: variáveis e ambientes, funções e closures, recursão e condicionais. É a base puramente funcional da qual nascem os ramos de dados (v4), estado (algora) e tipos (church).",
     conceitos: [
-      "Variáveis (NOME) e vinculação local `let … in …`",
-      "Ambiente: Env = Var ⇀ Val",
-      "Lambdas `fn (…) => …` e aplicação de função",
-      "Closures e escopo léxico",
-      "`if..then..else` como forma especial e `letrec` (recursão)",
-      "Comparações `==` e `<`",
-      "Tipos algébricos de dados (soma/produto) e `match`",
+      { texto: "Variáveis e vinculação local `let … in …`; ambiente Env = Var ⇀ Val.", aulas: ["aula-08"] },
+      { texto: "Escopo léxico, sombreamento (shadowing) e variável não vinculada/livre.", aulas: ["aula-08"] },
+      { texto: "Avaliação por substituição textual × avaliação por ambiente; divergência quando funções entram em cena.", aulas: ["aula-08", "aula-15"] },
+      { texto: "Lambdas `fn (…) => …`, aplicação de função e currying como alternativa não adotada.", aulas: ["aula-09", "aula-11"] },
+      { texto: "Closures como tripla (parâmetros, corpo, ambiente de criação) e captura de variáveis livres.", aulas: ["aula-09", "aula-12"] },
+      { texto: "Escopo léxico × escopo dinâmico: o que muda se a função capturar o ambiente de chamada.", aulas: ["aula-09", "aula-14"] },
+      { texto: "Funções de primeira classe e funções de alta ordem: passar, retornar, armazenar e criar funções em tempo de execução.", aulas: ["aula-14"] },
+      { texto: "`if..then..else` como forma especial, condição numérica (0 é falso), `letrec` restrito a lambdas e recursão.", aulas: ["aula-14"] },
+      { texto: "Comparações `==` e `<`; booleanos codificados com funções (Church booleans) como dados codificados.", aulas: ["aula-12", "aula-14"] },
+      { texto: "Transparência referencial e linguagem funcional pura: o que foi introduzido e, principalmente, o que não foi introduzido (mutação).", aulas: ["aula-14", "aula-15"] },
+      { texto: "Açúcar sintático/desugaring: `def` como açúcar, `let` como açúcar de aplicação; núcleo × formas derivadas.", aulas: ["aula-15"] },
+      { texto: "Avaliação estrita, exceto `if`; o limite de v2 e as alternativas com thunks e o combinador Z.", aulas: ["aula-14"] },
+    ],
+  },
+  {
+    id: "aljabr-v4",
+    nome: "aljabr v4",
+    familia: "aljabr",
+    aulas: ["aula-17", "aula-19"],
+    unidade: "Unidade 7",
+    descricao: "Extensão de aljabr v3 com tipos algébricos de dados (soma, produto e recursão) e `match`: o caminho funcional para modelar dados compostos.",
+    conceitos: [
+      { texto: "Tipos algébricos: produto (E), soma (OU com etiqueta) e tipos recursivos (Lista, Expr).", aulas: ["aula-17"] },
+      { texto: "Construtores/etiquetas (Tag) e valores etiquetados `K(v₁, …, vₙ)`.", aulas: ["aula-17"] },
+      { texto: "`match`/casamento de padrões: variável, curinga `_`, literal, construtor e padrões aninhados.", aulas: ["aula-17"] },
+      { texto: "Ordem dos ramos, primeiro que casa, escopo das variáveis do padrão e `MatchNenhum`.", aulas: ["aula-17"] },
+      { texto: "Exaustividade e o nome do tipo como documentação: a linguagem continua dinamicamente tipada.", aulas: ["aula-17"] },
+      { texto: "ADTs × objetos: dois caminhos para modelar dados compostos; operações fora × dentro dos dados; estrutura visível × encapsulada.", aulas: ["aula-17", "aula-19"] },
+      { texto: "`dataclass` + `match` em Python e armadilhas do `match` (ramo esquecido, `case Num:`, ordem).", aulas: ["aula-17"] },
+      { texto: "Construtores inválidos/aridade e ausência de igualdade estrutural entre valores etiquetados.", aulas: ["aula-17"] },
     ],
   },
   {
     id: "algora",
     nome: "algora",
     familia: "algora",
-    aula: "Aulas 16–17",
+    aulas: ["aula-15", "aula-16", "aula-17"],
     unidade: "Unidades 5–6",
     descricao: "A evolução imperativa de aljabr: estado e mutação (`var`, `:=`, `def`, blocos) e o comando `while`.",
     conceitos: [
-      "Separação ambiente × store (ρ, σ)",
-      "`var` e atribuição mutável `:=`",
-      "Declaração de função nomeada `def`",
-      "Blocos `{ … }` com retorno implícito",
-      "Comandos × expressões (julgamento ⟨p, ρ, σ⟩ ⇓ ⟨v, ρ₁, σ₁⟩)",
-      "Aliasing (duas variáveis apontando para a mesma célula)",
-      "Comando de repetição `while`",
+      { texto: "Separação ambiente × store (ρ, σ); ambiente associa nomes a localizações e store associa localizações a valores.", aulas: ["aula-15"] },
+      { texto: "`var` e atribuição mutável `:=`; consulta de variável no store.", aulas: ["aula-15"] },
+      { texto: "Aliasing: dois nomes apontando para a mesma localização; efeitos colaterais.", aulas: ["aula-15"] },
+      { texto: "Closures sobre localizações mutáveis: o contador que mantém estado entre chamadas.", aulas: ["aula-15"] },
+      { texto: "Store mutável × imutável; mutação na linguagem × mutação na implementação.", aulas: ["aula-15"] },
+      { texto: "Perda da substituição de iguais e ameaça à transparência referencial.", aulas: ["aula-15"] },
+      { texto: "Declaração de função nomeada `def` e blocos `{ … }` com retorno implícito.", aulas: ["aula-16"] },
+      { texto: "Comandos × expressões: julgamento ⟨p, ρ, σ⟩ ⇓ ⟨v, ρ₁, σ₁⟩ e orientação a expressões × comandos.", aulas: ["aula-16"] },
+      { texto: "Comando de repetição `while`; condição numérica e regras WhileFalso, WhileVerd e WhileCondFuncao.", aulas: ["aula-17"] },
+      { texto: "Semântica parcial: `while 1 { }` não tem derivação; a não-terminação aparece nas regras.", aulas: ["aula-17"] },
+      { texto: "Sequenciamento de comandos em blocos e descarte do ambiente final do corpo do laço.", aulas: ["aula-16", "aula-17"] },
     ],
   },
   {
     id: "minitalk",
     nome: "minitalk",
     familia: "minitalk",
-    aula: "Aula 18",
+    aulas: ["aula-18", "aula-19"],
     unidade: "Unidade 7",
-    descricao: "A versão orientada a objetos de algora: objetos como records + closures, sem `class`, `new` ou `this`.",
+    descricao: "A linha de objetos de algora (v3): records + closures + estado mutável, sem `class`, `new` ou `this`. Também chamada de algora com objetos.",
     conceitos: [
-      "Records `{ k: e, … }` (incluindo `{}` vazio)",
-      "Acesso a campo `e.n` e atribuição `e.n := e`",
-      "Objetos = records + closures (sem `class`, `new` ou `this`)",
-      "Dot notation como acesso a record (sem despacho de método nativo)",
+      { texto: "Records `{ k: e, … }` (incluindo `{}` vazio), acesso `e.n` e atribuição `e.n := e`.", aulas: ["aula-18"] },
+      { texto: "Objetos = records + closures + estado mutável; sem `class`, `new` ou `this`.", aulas: ["aula-18"] },
+      { texto: "Identidade, estado e comportamento de objetos; aliasing de objetos.", aulas: ["aula-18", "aula-19"] },
+      { texto: "Métodos como campos que guardam closures; construtor como função que cria, equipa e devolve o record.", aulas: ["aula-18"] },
+      { texto: "Progressão closure sobre variável → dispatcher/message passing → record como feixe de closures.", aulas: ["aula-18"] },
+      { texto: "Estado público (campo do record) × privado (variável capturada); encapsulamento via escopo léxico.", aulas: ["aula-18", "aula-19"] },
+      { texto: "Agregação × encapsulamento; information hiding e invariantes (exemplo da conta com saldo ≥ 0).", aulas: ["aula-19"] },
+      { texto: "`this`/`self`/`obj` como variável comum; métodos destacados continuam funcionando por serem closures.", aulas: ["aula-19"] },
+      { texto: "Herança e polimorfismo sem `class`: a subclasse reusa o construtor da superclasse e sobrescreve campos; ligação tardia/despacho dinâmico.", aulas: ["aula-19"] },
+      { texto: "ADTs × objetos e o problema da expressão (Wadler): nova variante × nova operação; cada estilo é aberto em uma dimensão e fechado na outra.", aulas: ["aula-19"] },
+      { texto: "Alternativas e história: Visitor, traits, type classes, protocols, interfaces; Algol W, Simula 67, Smalltalk, Self, ML/Haskell/Rust.", aulas: ["aula-19"] },
     ],
   },
   {
     id: "church",
     nome: "church",
     familia: "church",
-    aula: "Aula 20",
+    aulas: ["aula-20", "aula-21", "aula-22"],
     unidade: "Unidade 8",
-    descricao: "aljabr com anotações de tipo e verificação estática (Γ ⊢ e : τ), com apagamento de tipos antes da execução.",
+    descricao: "aljabr v3 com anotações de tipo e verificação estática (Γ ⊢ e : τ), com apagamento de tipos antes da execução.",
     conceitos: [
-      "Tipo `Bool` distinto de `Num`; literais verdadeiro/falso",
-      "Anotações de tipo obrigatórias nos parâmetros",
-      "Verificação estática: Γ ⊢ e : τ",
-      "Apagamento de tipos antes da execução",
+      { texto: "Sistema de tipos e tipo como classificação de valores; verificação antes da execução.", aulas: ["aula-20"] },
+      { texto: "Tipo `Bool` distinto de `Num`; literais verdadeiro/falso; comparações devolvem `Bool`; `if` exige `Bool`.", aulas: ["aula-20"] },
+      { texto: "Anotações de tipo obrigatórias nos parâmetros e no retorno do `letrec`; sem inferência automática.", aulas: ["aula-20"] },
+      { texto: "Tipos de função `(τ₁, …, τₙ) -> τ` e igualdade estrutural de tipos.", aulas: ["aula-20", "aula-21"] },
+      { texto: "Contexto de tipos Γ, julgamento Γ ⊢ e : τ e assinaturas dos operadores.", aulas: ["aula-21"] },
+      { texto: "Regras de tipo por construção: T-Num, T-Verd, T-Falso, T-Var, T-Let, T-Op, T-OpUn, T-Lam, T-App, T-If e T-LetRec.", aulas: ["aula-21"] },
+      { texto: "Apagamento de tipos: a execução é a de aljabr v3 e o interpretador ignora as anotações.", aulas: ["aula-20", "aula-21"] },
+      { texto: "Propriedades do verificador: determinismo e terminação; segurança de tipos (enunciada) e conservadorismo.", aulas: ["aula-21"] },
+      { texto: "O que o verificador promete e não promete: `1 / 0` é bem tipado e dá erro; `letrec f = … => f(n)` é bem tipado e não termina.", aulas: ["aula-20", "aula-22"] },
+      { texto: "Tipagem estática × dinâmica e o jargão tipagem forte × fraca.", aulas: ["aula-22"] },
+      { texto: "Inferência de tipos/Hindley–Milner, polimorfismo e recursão mútua como dívidas ou fora de escopo.", aulas: ["aula-20", "aula-22"] },
+      { texto: "O verificador como terceira forma de dar significado a programas: prevê propriedades sem executar.", aulas: ["aula-20"] },
+      { texto: "Força de especificação: da execução à verificação estática, com gancho para contratos e invariantes.", aulas: ["aula-22"] },
+      { texto: "Cobertura do verificador: aritmética + variáveis + funções + `letrec`/`if`; não cobre objetos, `match` nem algora.", aulas: ["aula-20", "aula-21"] },
     ],
   },
 ];
 
 /* arestas direcionadas: `de` deriva `para` (seta aponta para o descendente) */
 const ARESTAS = [
-  { de: "rpn",      para: "mlisp" },
-  { de: "mlisp",    para: "calc" },
-  { de: "calc",     para: "aljabr" },
-  // ponto de ramificação: aljabr dá origem à linha imperativa e à linha tipada
-  { de: "aljabr",   para: "algora" },
-  { de: "aljabr",   para: "church" },
-  { de: "algora",   para: "minitalk" },
+  { de: "rpn",        para: "mlisp" },
+  { de: "mlisp",      para: "calc" },
+  { de: "calc",       para: "aljabr" },
+  // ponto de ramificação: aljabr v3 dá origem a dados, estado e tipos
+  { de: "aljabr",     para: "aljabr-v4" },
+  { de: "aljabr",     para: "algora" },
+  { de: "aljabr",     para: "church" },
+  { de: "algora",     para: "minitalk" },
 ];
 
 const POR_ID = new Map(LINGUAGENS.map((l) => [l.id, l]));
@@ -469,6 +531,10 @@ function atualizarPainel(id) {
 
   const cor = corFamilia(l);
 
+  const rotuloAula = (a) => "Aula " + a.slice(-2);
+  const linkAula = (a) =>
+    `<a class="link-aula" href="${URL_BASE_AULAS}/${a}" target="_blank" rel="noopener">${rotuloAula(a)}</a>`;
+
   // monta a linhagem (ancestrais → este nó)
   const cadeia = [];
   let p = paisDe.get(id);
@@ -484,23 +550,36 @@ function atualizarPainel(id) {
     .map((cid) => {
       const n = POR_ID.get(cid);
       const cls = cid === id ? "chip atual" : "chip";
-      return `<span class="${cls}">${rotuloNo(n)}</span>`;
+      return `<span class="${cls}">${escapar(rotuloNo(n))}</span>`;
     })
     .join('<span class="chip seta">→</span>');
 
   document.getElementById("detalhe-conteudo").innerHTML = `
     <div class="detalhe-nome">
-      <h2 style="color:${cor}">${l.nome}</h2>
+      <h2 style="color:${cor}">${escapar(l.nome)}</h2>
     </div>
     <div>
-      <span class="selo familia" style="color:${cor}; border-color:${cor}">${FAMILIAS[l.familia].rotulo}</span>
-      <span class="selo">${l.unidade}</span>
-      <span class="selo">${l.aula}</span>
+      <span class="selo familia" style="color:${cor}; border-color:${cor}">${escapar(FAMILIAS[l.familia].rotulo)}</span>
+      <span class="selo">${escapar(l.unidade)}</span>
+      <span class="selo">${l.aulas.length} aulas</span>
     </div>
-    <p class="descricao">${l.descricao}</p>
+    <p class="descricao">${escapar(l.descricao)}</p>
+    <div class="bloco">
+      <h3>Aulas cobertas</h3>
+      <div class="aulas-lista">${l.aulas.map(linkAula).join("")}</div>
+    </div>
     <div class="bloco">
       <h3>Conceitos / elementos adicionados</h3>
-      <ul>${l.conceitos.map((c) => `<li>${c}</li>`).join("")}</ul>
+      <ul>${l.conceitos
+        .map((c) => {
+          const texto = typeof c === "string" ? c : c.texto;
+          const refs = typeof c === "string" ? [] : c.aulas || [];
+          const refsHtml = refs.length
+            ? `<span class="aulas-conceito">${refs.map(linkAula).join("")}</span>`
+            : "";
+          return `<li><span>${escapar(texto)}${refsHtml}</span></li>`;
+        })
+        .join("")}</ul>
     </div>
     <div class="bloco">
       <h3>Linhagem de derivação</h3>
