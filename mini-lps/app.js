@@ -27,6 +27,7 @@ const LINGUAGENS = [
     id: "rpn",
     nome: "rpn",
     familia: "rpn",
+    base: "rpn",
     aulas: ["aula-01", "aula-02"],
     unidade: "Unidade 1",
     descricao: "Aritmética em notação polonesa reversa: o primeiro interpretador do curso, que inaugura o pipeline de processamento de uma linguagem.",
@@ -45,6 +46,7 @@ const LINGUAGENS = [
     id: "mlisp",
     nome: "mlisp",
     familia: "mlisp",
+    base: "mlisp",
     aulas: ["aula-03", "aula-04", "aula-05"],
     unidade: "Unidade 2",
     descricao: "Expressões-S, em que a sintaxe concreta é literalmente a AST; aqui o léxico e a sintaxe são formalizados com REGEX, BNF e EBNF.",
@@ -63,6 +65,7 @@ const LINGUAGENS = [
     id: "calc",
     nome: "calc",
     familia: "calc",
+    base: "calc",
     aulas: ["aula-05", "aula-06", "aula-07", "aula-08"],
     unidade: "Unidades 2–3",
     descricao: "Notação infixa convencional, com precedência e associatividade, e a semântica operacional big-step.",
@@ -83,6 +86,7 @@ const LINGUAGENS = [
     id: "aljabr",
     nome: "aljabr v3",
     familia: "aljabr",
+    base: "aljabr",
     aulas: ["aula-08", "aula-09", "aula-11", "aula-12", "aula-14", "aula-15"],
     unidade: "Unidades 3–4",
     descricao: "A linguagem funcional do curso até a v3: variáveis e ambientes, funções e closures, recursão e condicionais. É a base puramente funcional da qual nascem os ramos de dados (v4), estado (algora) e tipos (church).",
@@ -105,6 +109,7 @@ const LINGUAGENS = [
     id: "aljabr-v4",
     nome: "aljabr v4",
     familia: "aljabr",
+    base: "aljabr",
     aulas: ["aula-17", "aula-19"],
     unidade: "Unidade 7",
     descricao: "Extensão de aljabr v3 com tipos algébricos de dados (soma, produto e recursão) e `match`: o caminho funcional para modelar dados compostos.",
@@ -123,6 +128,7 @@ const LINGUAGENS = [
     id: "algora",
     nome: "algora",
     familia: "algora",
+    base: "algora",
     aulas: ["aula-15", "aula-16", "aula-17"],
     unidade: "Unidades 5–6",
     descricao: "A evolução imperativa de aljabr: estado e mutação (`var`, `:=`, `def`, blocos) e o comando `while`.",
@@ -144,6 +150,7 @@ const LINGUAGENS = [
     id: "minitalk",
     nome: "minitalk",
     familia: "minitalk",
+    base: "algora",
     aulas: ["aula-18", "aula-19"],
     unidade: "Unidade 7",
     descricao: "A linha de objetos de algora (v3): records + closures + estado mutável, sem `class`, `new` ou `this`. Também chamada de algora com objetos.",
@@ -165,6 +172,7 @@ const LINGUAGENS = [
     id: "church",
     nome: "church",
     familia: "church",
+    base: "church",
     aulas: ["aula-20", "aula-21", "aula-22"],
     unidade: "Unidade 8",
     descricao: "aljabr v3 com anotações de tipo e verificação estática (Γ ⊢ e : τ), com apagamento de tipos antes da execução.",
@@ -186,6 +194,56 @@ const LINGUAGENS = [
     ],
   },
 ];
+
+/* versões implementadas, agrupadas pela linguagem-base de cada nó */
+const VERSOES = {
+  rpn: {
+    nome: "rpn",
+    itens: [
+      { versao: "v1", aulas: ["aula-01"] },
+      { versao: "v2", aulas: ["aula-02"] },
+    ],
+  },
+  mlisp: {
+    nome: "mlisp",
+    itens: [
+      { versao: "v1", aulas: ["aula-03"] },
+      { versao: "v2", aulas: ["aula-04"] },
+      { versao: "v3", aulas: ["aula-05"] },
+      { versao: "v4", aulas: ["aula-05"] },
+    ],
+  },
+  calc: {
+    nome: "calc",
+    itens: [
+      { versao: "v1", aulas: ["aula-06"] },
+      { versao: "v2", aulas: ["aula-07"] },
+      { versao: "v3", aulas: ["aula-07"] },
+      { versao: "v4", aulas: ["aula-08"] },
+    ],
+  },
+  aljabr: {
+    nome: "aljabr",
+    itens: [
+      { versao: "v1", aulas: ["aula-08"] },
+      { versao: "v2", aulas: ["aula-12"] },
+      { versao: "v3", aulas: ["aula-14"] },
+      { versao: "v4", aulas: ["aula-17"] },
+    ],
+  },
+  algora: {
+    nome: "algora",
+    itens: [
+      { versao: "v1", aulas: ["aula-16"] },
+      { versao: "v2", aulas: ["aula-17"] },
+      { versao: "v3", aulas: ["aula-18"] },
+    ],
+  },
+  church: {
+    nome: "church",
+    itens: [{ versao: "v1", aulas: ["aula-20"] }],
+  },
+};
 
 /* arestas direcionadas: `de` deriva `para` (seta aponta para o descendente) */
 const ARESTAS = [
@@ -565,6 +623,24 @@ function atualizarPainel(id) {
     })
     .join('<span class="chip seta">→</span>');
 
+  const base = VERSOES[l.base];
+  const blocoVersoes = base
+    ? `
+    <div class="bloco">
+      <h3>Versões implementadas${base.nome !== l.nome ? ` de ${escapar(base.nome)}` : ""}</h3>
+      <ul class="versoes-lista">${base.itens
+        .map(
+          (v) => `
+        <li class="versao-item">
+          <span class="versao-nome">${escapar(v.versao)}</span>
+          <span class="aulas-conceito">${v.aulas.map(linkAula).join("")}</span>
+        </li>`
+        )
+        .join("")}
+      </ul>
+    </div>`
+    : "";
+
   document.getElementById("detalhe-conteudo").innerHTML = `
     <div class="detalhe-nome">
       <h2 style="color:${cor}">${escapar(l.nome)}</h2>
@@ -595,7 +671,7 @@ function atualizarPainel(id) {
     <div class="bloco">
       <h3>Linhagem de derivação</h3>
       <div class="linhagem">${chips}</div>
-    </div>
+    </div>${blocoVersoes}
   `;
 }
 

@@ -56,6 +56,7 @@ linguagens, aulas ou relações for alterado.
 | **Precursora / ancestral** | Linguagem que alcança a linguagem selecionada seguindo arestas no sentido da derivação. |
 | **Linhagem de precursoras** | Conjunto da linguagem selecionada com todos os seus ancestrais transitivos. |
 | **Aula** | Recurso curricular externo, identificado por um rótulo e uma URL navegável. |
+| **Versão implementada** | Uma implementação concreta de uma linguagem-base, identificada por um rótulo como `v1` ou `v2` e associada às aulas em que foi construída. |
 | **Conceito** | Afirmação curta sobre o que uma linguagem introduziu, desenvolveu ou consolidou. |
 | **Unidade** | Rótulo curricular ao qual uma linguagem pertence. Uma linguagem pode abranger mais de uma unidade. |
 
@@ -100,6 +101,7 @@ Cada linguagem deve possuir:
 | `id` | Sim | Identificador estável e único. |
 | `name` | Sim | Nome exibido no grafo e no painel. |
 | `family` | Sim | Identificador de uma família existente. |
+| `base` | Não | Identificador da linguagem-base usada para agrupar as versões implementadas. Quando ausente, a própria linguagem é a base. |
 | `units` | Sim | Lista de rótulos de unidades cobertas. |
 | `description` | Sim | Descrição curta do papel da linguagem na linhagem. |
 | `lessons` | Sim | Lista de IDs de aulas cobertas pela linguagem. |
@@ -113,6 +115,25 @@ Regras:
 - A lista `lessons` é a fonte autoritativa para o bloco de aulas cobertas.
 - Toda aula referenciada por um conceito deve também aparecer em `lessons` da
   linguagem correspondente.
+
+### 4.2.1 Versões implementadas
+
+As versões implementadas de uma linguagem-base devem ser definidas em uma
+camada declarativa, separada da apresentação. Cada versão deve possuir:
+
+| Campo | Obrigatório | Descrição |
+|---|---|---|
+| `version` | Sim | Rótulo curto e único dentro da linguagem-base, como `v1` ou `v2`. |
+| `lessons` | Sim | Lista de IDs das aulas em que a versão foi implementada. |
+
+Regras:
+
+- As versões são agrupadas por linguagem-base.
+- Um nó pode representar uma versão específica da base ou um marco que abrange
+  mais de uma versão.
+- O painel deve listar todas as versões da linguagem-base do nó selecionado,
+  inclusive versões que não possuem nó próprio no grafo.
+- Toda aula referenciada por uma versão deve existir no catálogo de aulas.
 
 ### 4.3 Conceito
 
@@ -369,7 +390,9 @@ O painel deve exibir, no mínimo:
    - o texto do conceito;
    - os links das aulas específicas em que o conceito é abordado, quando houver.
 8. **Linhagem de derivação**, mostrando a cadeia de precursoras até a linguagem
-selecionada.
+   selecionada.
+9. **Versões implementadas**, ao final do painel, com o rótulo de cada versão
+   da linguagem-base e os links das aulas correspondentes.
 
 Regras:
 
@@ -493,7 +516,7 @@ Uma implementação é considerada aderente a esta especificação quando:
 6. A aresta de entrada direta no nó selecionado recebe o maior destaque e nunca
    é esmaecida.
 7. O painel exibe nome, família, unidade(s), descrição, aulas cobertas,
-   conceitos e linhagem.
+   conceitos, linhagem e versões implementadas.
 8. Cada aula coberta possui um link navegável e correto.
 9. Cada conceito com aulas associadas exibe seus links específicos.
 10. Conceitos sem aulas associadas continuam sendo exibidos.
@@ -504,6 +527,8 @@ Uma implementação é considerada aderente a esta especificação quando:
 15. O layout é aplicado automaticamente, sem exigir reorganização manual.
 16. O conjunto de linguagens, aulas e arestas pode ser substituído sem alterar a
     lógica de interação e de apresentação.
+17. Ao final do painel, cada linguagem exibe as versões implementadas de sua
+    linguagem-base, com um link de aula correto para cada versão.
 
 
 ## 12. Roteiro para adaptação a um novo período letivo
@@ -522,8 +547,10 @@ Para reutilizar esta especificação em um novo conjunto de linguagens:
 3. **Definir as linguagens**
    - criar um nó para cada linguagem, versão ou marco curricular que deva
      aparecer separadamente;
-   - preencher nome, família, unidades, descrição, aulas e conceitos;
-   - associar cada conceito às aulas em que ele é abordado.
+   - preencher nome, família, base, unidades, descrição, aulas e conceitos;
+   - associar cada conceito às aulas em que ele é abordado;
+   - cadastrar as versões implementadas de cada linguagem-base com as aulas
+     correspondentes.
 
 4. **Definir as arestas**
    - registrar as relações de derivação no sentido precursora → derivada;
@@ -532,9 +559,10 @@ Para reutilizar esta especificação em um novo conjunto de linguagens:
 
 5. **Validar os dados**
    - conferir todos os IDs;
-   - conferir todas as referências de aulas e famílias;
+   - conferir todas as referências de aulas, famílias e linguagens-base;
    - conferir a consistência entre `lessons` da linguagem e aulas citadas nos
-     conceitos.
+     conceitos;
+   - conferir se toda versão implementada referencia aulas existentes.
 
 6. **Validar a interface**
    - confirmar que toda linguagem derivada está à direita de suas precursoras;
@@ -542,6 +570,7 @@ Para reutilizar esta especificação em um novo conjunto de linguagens:
    - conferir o esmaecimento de descendentes e ramos laterais;
    - conferir o destaque extra da aresta de entrada;
    - abrir todos os links de aulas;
+   - conferir a lista de versões implementadas ao final de cada painel;
    - testar o estado vazio, o fechamento do painel e o redimensionamento.
 
 7. **Atualizar os textos de contexto**
@@ -559,8 +588,8 @@ A aplicação deve preservar estas propriedades em qualquer conjunto de dados:
 - destaque da linguagem selecionada e de toda a sua linhagem de precursoras;
 - esmaecimento de todo o restante;
 - destaque máximo para a aresta de entrada direta;
-- painel de detalhes com aulas e conceitos;
-- links navegáveis para as aulas;
+- painel de detalhes com aulas, conceitos e versões implementadas;
+- links navegáveis para as aulas, inclusive na lista de versões;
 - legenda de famílias e do significado das setas;
 - layout automático, sem dependência de reorganização manual;
 - dados declarativos e substituíveis;

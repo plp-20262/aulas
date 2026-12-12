@@ -64,9 +64,11 @@ Ao selecionar uma linguagem:
 - a aresta que entra diretamente no nó selecionado recebe o maior destaque.
 
 O painel exibe nome, família, unidade(s), quantidade de aulas, descrição, aulas
-cobertas com links, conceitos com os links das aulas em que aparecem e a cadeia
-de derivação até a linguagem selecionada. No estado vazio, o painel traz
-instruções, a legenda das famílias e a explicação do sentido das setas.
+cobertas com links, conceitos com os links das aulas em que aparecem, a cadeia
+de derivação até a linguagem selecionada e, ao final, as versões implementadas
+da linguagem-base com os links das aulas correspondentes. No estado vazio, o
+painel traz instruções, a legenda das famílias e a explicação do sentido das
+setas.
 
 ## Mini-linguagens cobertas
 
@@ -80,6 +82,24 @@ instruções, a legenda das famílias e a explicação do sentido das setas.
 | `algora` | algora — imperativa | Unidades 5–6 | 15, 16, 17 | Ramo imperativo de `aljabr`: ambiente e store separados, mutação com `var` e `:=`, blocos, `def` e `while`. |
 | `minitalk` | minitalk — orientada a objetos | Unidade 7 | 18, 19 | Objetos como records + closures + estado mutável, sem `class`, `new` ou `this`; encapsulamento, herança e despacho dinâmico. |
 | `church` | church — tipos estáticos | Unidade 8 | 20, 21, 22 | Verificação estática de tipos com julgamento `Γ ⊢ e : τ`, anotações obrigatórias e apagamento de tipos antes da execução. |
+
+### Versões implementadas
+
+Cada nó lista, ao final do painel, as versões da sua linguagem-base e as aulas
+em que foram implementadas:
+
+| Linguagem-base | Versões implementadas |
+|---|---|
+| `rpn` | v1 — Aula 01; v2 — Aula 02 |
+| `mlisp` | v1 — Aula 03; v2 — Aula 04; v3 — Aula 05; v4 — Aula 05 |
+| `calc` | v1 — Aula 06; v2 — Aula 07; v3 — Aula 07; v4 — Aula 08 |
+| `aljabr` | v1 — Aula 08; v2 — Aula 12; v3 — Aula 14; v4 — Aula 17 |
+| `algora` | v1 — Aula 16; v2 — Aula 17; v3 — Aula 18 |
+| `church` | v1 — Aula 20 |
+
+Os nós `aljabr v3` e `aljabr v4` compartilham a lista de versões de `aljabr`;
+o nó `minitalk` compartilha a lista de `algora`, já que representa a versão de
+`algora` com objetos.
 
 As cores identificam as famílias no grafo e na legenda:
 
@@ -102,14 +122,15 @@ exclusivamente pelas setas.
 |---|---|
 | `index.html` | Estrutura da página: cabeçalho, área do grafo em SVG e painel lateral. |
 | `style.css` | Tema escuro, layout responsivo, painel, nós e arestas, estados de seleção e esmaecimento. |
-| `app.js` | Dados das linguagens, famílias, aulas e arestas; layout em camadas, renderização do SVG, seleção, arrasto, painel e legenda. |
+| `app.js` | Dados das linguagens, famílias, versões implementadas, aulas e arestas; layout em camadas, renderização do SVG, seleção, arrasto, painel e legenda. |
 | `SPEC.md` | Especificação independente de implementação, voltada à reutilização do app em novos períodos letivos. |
 
 Os dados ficam declarados no início de `app.js`:
 
 - `FAMILIAS` — rótulos e cores das famílias;
 - `URL_BASE_AULAS` — URL base do repositório de aulas;
-- `LINGUAGENS` — nome, família, unidade, aulas, descrição e conceitos de cada nó;
+- `LINGUAGENS` — nome, família, linguagem-base, unidade, aulas, descrição e conceitos de cada nó;
+- `VERSOES` — versões implementadas de cada linguagem-base e as aulas correspondentes;
 - `ARESTAS` — pares `de` → `para` que definem as derivações.
 
 Os links de cada aula são montados como `URL_BASE_AULAS/<id-da-aula>`. Para

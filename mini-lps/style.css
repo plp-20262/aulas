@@ -278,6 +278,30 @@ body {
   flex: 0 0 auto;
 }
 
+.bloco ul.versoes-lista {
+  gap: 6px;
+}
+
+.bloco ul.versoes-lista li {
+  align-items: center;
+}
+
+.bloco ul.versoes-lista li::before {
+  content: none;
+}
+
+.versao-nome {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--texto);
+  min-width: 28px;
+}
+
+.versoes-lista .aulas-conceito {
+  margin-left: 0;
+}
+
 .linhagem {
   display: flex;
   flex-wrap: wrap;
