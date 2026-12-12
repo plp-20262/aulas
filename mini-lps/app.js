@@ -218,6 +218,10 @@ defs.innerHTML = `
   <marker id="seta" viewBox="0 0 10 10" refX="8.5" refY="5"
           markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
     <path d="M 0 0.5 L 9 5 L 0 9.5 z" fill="#6b7a8f"></path>
+  </marker>
+  <marker id="seta-destaque" viewBox="0 0 10 10" refX="8.5" refY="5"
+          markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M 0 0.5 L 9 5 L 0 9.5 z" fill="#58a6ff"></path>
   </marker>`;
 svg.appendChild(defs);
 
@@ -302,7 +306,9 @@ function posicionarInicial() {
     ids.forEach((id, i) => {
       const no = nos.get(id);
       const y = yCentro + (i - (n - 1) / 2) * yEspaco;
-      no.x = x + (Math.random() - 0.5) * 30;
+      // cada nível ocupa uma coluna fixa: descendentes sempre à direita
+      no.alvoX = x;
+      no.x = x;
       no.y = y + (Math.random() - 0.5) * 30;
       no.vx = 0;
       no.vy = 0;
@@ -382,6 +388,11 @@ function passo() {
       no.vy *= ATRITO;
       no.y += no.vy;
     }
+    // mantém a coluna do nível: o fluxo temporal cresce da esquerda para a direita
+    if (no.fx === null && no.alvoX != null) {
+      no.x = no.alvoX;
+      no.vx = 0;
+    }
     no.x = Math.min(LARGURA - 40, Math.max(40, no.x));
     no.y = Math.min(ALTURA - 40, Math.max(40, no.y));
   });
@@ -446,8 +457,18 @@ function render() {
 
     let cls = "aresta";
     if (selecionado) {
-      const ligada = ehAncestral.has(ar.para) || ehDescendente.has(ar.para);
-      cls += ligada ? " destaque" : " dim";
+      // uma aresta está ligada se pertence à cadeia de ancestrais/descendentes
+      // ou se toca diretamente o nó selecionado (inclui o arco de entrada)
+      const naCadeia =
+        (ehAncestral.has(ar.de) && ehAncestral.has(ar.para)) ||
+        (ehDescendente.has(ar.de) && ehDescendente.has(ar.para)) ||
+        ar.de === selecionado ||
+        ar.para === selecionado;
+      cls += naCadeia ? " destaque" : " dim";
+      if (ar.para === selecionado) {
+        cls += " entrada";
+        linha.setAttribute("marker-end", "url(#seta-destaque)");
+      }
     }
     linha.setAttribute("class", cls);
 

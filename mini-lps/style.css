@@ -339,8 +339,17 @@ body {
 }
 
 .aresta { opacity: 0.5; }
-.aresta.dim { opacity: 0.08; }
-.aresta.destaque { opacity: 0.95; }
+.aresta.dim { opacity: 0.14; }
+.aresta.destaque {
+  opacity: 1;
+  stroke: #9dc4f0;
+  stroke-width: 2.4px;
+}
+.aresta.entrada {
+  opacity: 1;
+  stroke: var(--acento);
+  stroke-width: 3.2px;
+}
 
 .no text {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
