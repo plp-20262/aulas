@@ -54,23 +54,6 @@ body {
   color: var(--texto-suave);
 }
 
-.botao {
-  background: var(--fundo-cartao);
-  color: var(--texto);
-  border: 1px solid var(--borda);
-  border-radius: 8px;
-  padding: 8px 14px;
-  font-size: 13px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: border-color 0.15s, background 0.15s;
-}
-
-.botao:hover {
-  border-color: var(--acento);
-  background: var(--acento-suave);
-}
-
 /* ---------- layout principal ---------- */
 .conteudo {
   flex: 1 1 auto;

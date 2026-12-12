@@ -412,20 +412,12 @@ function render() {
   while (camada.firstChild) camada.removeChild(camada.firstChild);
 
   const ehAncestral = new Set();
-  const ehDescendente = new Set();
   if (selecionado) {
-    // ancestrais
+    // apenas a linhagem de precursoras é destacada
     let p = paisDe.get(selecionado);
     while (p) {
       ehAncestral.add(p);
       p = paisDe.get(p);
-    }
-    // descendentes
-    const fila = [...(filhosDe.get(selecionado) || [])];
-    while (fila.length) {
-      const f = fila.shift();
-      ehDescendente.add(f);
-      (filhosDe.get(f) || []).forEach((g) => fila.push(g));
     }
   }
 
@@ -457,13 +449,11 @@ function render() {
 
     let cls = "aresta";
     if (selecionado) {
-      // uma aresta está ligada se pertence à cadeia de ancestrais/descendentes
-      // ou se toca diretamente o nó selecionado (inclui o arco de entrada)
+      // só os arcos da linhagem de precursoras ficam em destaque;
+      // arcos para ramos laterais ou descendentes ficam esmaecidos
       const naCadeia =
-        (ehAncestral.has(ar.de) && ehAncestral.has(ar.para)) ||
-        (ehDescendente.has(ar.de) && ehDescendente.has(ar.para)) ||
-        ar.de === selecionado ||
-        ar.para === selecionado;
+        ar.para === selecionado ||
+        (ehAncestral.has(ar.de) && ehAncestral.has(ar.para));
       cls += naCadeia ? " destaque" : " dim";
       if (ar.para === selecionado) {
         cls += " entrada";
@@ -503,7 +493,7 @@ function render() {
     let cls = "caixa";
     if (selecionado) {
       if (l.id === selecionado) cls += " selecionado";
-      else if (ehAncestral.has(l.id) || ehDescendente.has(l.id)) cls += " destaque";
+      else if (ehAncestral.has(l.id)) cls += " destaque";
       else cls += " dim";
     }
     rect.setAttribute("class", cls);
@@ -685,12 +675,6 @@ function montarLegenda() {
 }
 
 /* ---- eventos globais ---- */
-document.getElementById("btn-organizar").addEventListener("click", () => {
-  posicionarInicial();
-  simular(700);
-  render();
-});
-
 document.getElementById("btn-fechar").addEventListener("click", desselecionar);
 
 svg.addEventListener("pointerdown", (e) => {
